@@ -1,0 +1,4969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EquaBlocks — Interactive Equation Solving Platform</title>
+  <style>
+:root {
+  --bg: #f8f9fb;
+  --surface: #ffffff;
+  --surface-alt: #f1f3f6;
+  --border: #e4e7ee;
+  --text: #111827;
+  --text-muted: #6b7280;
+
+  --num-bg: #f4f7ff;
+  --num-border: #bfdbfe;
+  --num-text: #1d4ed8;
+
+  --neg-bg: #fff5f5;
+  --neg-border: #fecaca;
+  --neg-text: #b91c1c;
+
+  --var-bg: #f0fdf6;
+  --var-border: #a7f3d0;
+  --var-text: #047857;
+
+  --group-bg: #faf7ff;
+  --group-border: #e9d5ff;
+  --group-text: #6b21a8;
+
+  --accent: #18181b;
+  --accent-hover: #27272a;
+  --compute-bg: #18181b;
+  --compute-hover: #27272a;
+  --success: #059669;
+  --danger: #dc2626;
+
+  --block-font: 1.25rem;
+  --block-pad-y: 7px;
+  --block-pad-x: 12px;
+  --radius: 12px;
+  --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04);
+  --shadow-md: 0 2px 8px rgba(17, 24, 39, 0.04);
+  --shadow-drag: 0 12px 28px rgba(17, 24, 39, 0.16);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.45;
+  min-height: 100vh;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.app-shell {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 18px 22px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Header & Equation Input */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #18181b;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.equation-input-wrap {
+  flex: 1 1 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 580px;
+}
+
+.input-box {
+  display: flex;
+  gap: 8px;
+}
+
+#equation-input {
+  flex: 1;
+  font-size: 1.08rem;
+  font-weight: 600;
+  padding: 9px 13px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: #ffffff;
+  color: var(--text);
+  font-family: 'Cambria Math', 'Segoe UI', monospace;
+  letter-spacing: 0.02em;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#equation-input:focus {
+  outline: none;
+  border-color: #18181b;
+  box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
+}
+
+.keypad {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.key-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  border-radius: 7px;
+  padding: 4px 10px;
+  font-size: 0.9rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.12s ease, transform 0.1s ease;
+}
+
+.key-btn:hover {
+  background: #e3e8f5;
+  transform: translateY(-1px);
+}
+
+.top-toggles {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.segmented {
+  display: inline-flex;
+  background: var(--surface-alt);
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.seg-btn.seg-icon {
+  padding: 6px 10px;
+  min-width: 38px;
+  height: 32px;
+}
+
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.frac-icon {
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+
+/* Buttons */
+.btn {
+  border: none;
+  border-radius: 10px;
+  padding: 9px 15px;
+  font-size: 0.92rem;
+  font-weight: 650;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.btn.btn-icon {
+  background: var(--surface);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  padding: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.btn.btn-icon:hover:not(:disabled) {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.btn.btn-icon.active {
+  background: #18181b;
+  color: #fff;
+  border-color: #18181b;
+}
+
+.btn.btn-icon-solid {
+  padding: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.toolbar-icons {
+  gap: 6px;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #e3e8f5;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.btn-ghost.active {
+  background: var(--surface-alt);
+  color: var(--text);
+  border-color: #cbd5e1;
+}
+
+.btn-compute {
+  background: #18181b;
+  color: #fff;
+  padding: 8px 18px;
+  font-size: 0.92rem;
+}
+
+.btn-compute:hover:not(:disabled) {
+  background: #27272a;
+}
+
+.btn-compute.pulse {
+  background: #2563eb;
+}
+
+.btn-compute.pulse:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.btn-accent-outline {
+  background: #f3f0ff;
+  color: #5f3dc4;
+  border: 1px solid #d0bfff;
+}
+
+.btn-accent-outline:hover:not(:disabled) {
+  background: #e5dbff;
+}
+
+.btn-verify {
+  background: var(--success);
+  color: #fff;
+}
+
+.btn-verify:hover:not(:disabled) {
+  background: #099268;
+}
+
+/* Presets Bar */
+.presets-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+}
+
+.presets-label {
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: var(--text-muted);
+}
+
+.preset-chip {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.preset-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: #f4f7ff;
+}
+
+.preset-chip.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.error-banner {
+  background: #fff5f5;
+  border: 1px solid #ffa8a8;
+  color: #c92a2a;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+/* Main Workspace Stack (full-width stage on top, Solution Steps at bottom) */
+.workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.stage-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stage-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Equation Stage Canvas */
+.equation-stage {
+  min-height: 225px;
+  background: transparent;
+  border: none;
+  border-radius: 12px;
+  padding: 18px 8px;
+  display: grid;
+  grid-template-columns: minmax(0, auto) auto minmax(0, auto);
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  user-select: none;
+  touch-action: none;
+}
+
+.equation-stage.pin-equals-center {
+  grid-template-columns: 1fr auto 1fr;
+  justify-content: stretch;
+}
+
+.equation-stage.shake {
+  animation: stageShake 0.42s ease;
+}
+
+@keyframes stageShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+.eq-side {
+  min-width: 110px;
+  min-height: 164px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 38px 10px;
+  border-radius: 12px;
+  border: 2px dashed transparent;
+  transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  position: relative;
+}
+
+.under-drop-zone {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 6px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  border: 1.5px dashed #f59f00;
+  background: rgba(255, 249, 219, 0.85);
+  color: #b45309;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: all 0.12s ease;
+}
+
+.under-drop-zone.is-active {
+  background: #fff3bf;
+  border-style: solid;
+  border-color: #d97706;
+  color: #92400e;
+  box-shadow: 0 3px 10px rgba(245, 159, 0, 0.25);
+  transform: translateX(-50%) scale(1.01);
+}
+
+.eq-side.drop-target-valid {
+  background: rgba(59, 91, 219, 0.06);
+  border-color: #748ffc;
+  box-shadow: inset 0 0 0 2px rgba(116, 143, 252, 0.18);
+}
+
+.eq-side.drop-target-divide {
+  background: rgba(245, 159, 0, 0.08);
+  border-color: #f59f00;
+  box-shadow: inset 0 0 0 2px rgba(245, 159, 0, 0.2);
+}
+
+.eq-side.drop-target-invalid {
+  background: rgba(224, 49, 49, 0.06);
+  border-color: #ff8787;
+}
+
+.equals-divider {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  align-self: stretch;
+  pointer-events: none;
+}
+
+.balance-line {
+  width: 2px;
+  flex: 1;
+  background: transparent;
+  border-radius: 2px;
+  transition: background 0.18s ease;
+}
+
+.equation-stage.is-dragging .balance-line {
+  background: linear-gradient(to bottom, transparent, #91a7ff, transparent);
+}
+
+.equals-pill {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+}
+
+/* Blocks & Terms */
+.term-node {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.term-node.is-dragging-source {
+  opacity: 0.28;
+  transform: scale(0.95);
+}
+
+.term-sign-prefix {
+  font-size: calc(var(--block-font) * 0.95);
+  font-weight: 800;
+  margin-right: 4px;
+  color: var(--text-muted);
+  cursor: grab;
+  padding: 2px 4px;
+  border-radius: 6px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+}
+
+.term-sign-prefix.is-plus {
+  color: #2b8a3e;
+}
+
+.term-sign-prefix.is-minus {
+  color: #c92a2a;
+}
+
+.term-sign-prefix.is-pm {
+  color: #7c3aed;
+}
+
+/* Multi-factor Term Container (inline row so all blocks align horizontally) */
+.term-card {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  background: rgba(248, 250, 252, 0.78);
+  border: 1px solid rgba(17, 24, 39, 0.08);
+  border-radius: 11px;
+  padding: 2px 4px 2px 2px;
+  position: relative;
+}
+
+.term-card-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #8b96b0;
+  padding: 0 3px;
+  border-radius: 8px;
+  cursor: grab;
+  transition: background 0.12s ease, color 0.12s ease;
+  user-select: none;
+}
+
+.term-card-handle:hover {
+  background: var(--surface-alt);
+  color: var(--accent);
+}
+
+.term-card-body {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Single Tactile Block */
+.block {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--block-font);
+  font-weight: 700;
+  padding: var(--block-pad-y) var(--block-pad-x);
+  border-radius: 9px;
+  border: 1.5px solid;
+  cursor: grab;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+  font-family: 'Cambria Math', 'Segoe UI', system-ui, sans-serif;
+  line-height: 1.1;
+  position: relative;
+}
+
+.block.is-const {
+  background: #edf2ff;
+  border-color: #91a7ff;
+  color: #364fc7;
+  font-style: italic;
+}
+
+.block.is-pm {
+  background: #f5f3ff;
+  border-color: #c4b5fd;
+  color: #6d28d9;
+}
+
+/* Power & Root Blocks */
+.power-wrap {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.power-exp {
+  font-size: calc(var(--block-font) * 0.65);
+  padding: 3px 7px;
+  border-radius: 7px;
+  border-width: 1.5px;
+  margin-top: -5px;
+  background: #fff4e6;
+  border-color: #ffa94d;
+  color: #d9480f;
+}
+
+.root-wrap {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.root-prefix {
+  display: inline-flex;
+  align-items: center;
+  font-size: calc(var(--block-font) * 1.12);
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 9px 0 0 9px;
+  background: #fff4e6;
+  border: 2px solid #ffa94d;
+  border-right: none;
+  color: #d9480f;
+  cursor: grab;
+  font-family: 'Cambria Math', 'Segoe UI', sans-serif;
+  line-height: 1;
+}
+
+.root-prefix:hover {
+  background: #ffe8cc;
+}
+
+.root-body {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-top: 2.5px solid #d9480f;
+  border-right: 1.5px dashed #ffc078;
+  border-bottom: 1.5px dashed #ffc078;
+  border-radius: 0 9px 9px 0;
+  background: rgba(255, 249, 240, 0.7);
+}
+
+/* Logarithm Block */
+.log-wrap {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.log-prefix {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-size: calc(var(--block-font) * 0.92);
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 9px 0 0 9px;
+  background: #f3f0ff;
+  border: 2px solid #b197fc;
+  border-right: none;
+  color: #5f3dc4;
+  cursor: grab;
+  font-family: 'Cambria Math', 'Segoe UI', sans-serif;
+  line-height: 1;
+}
+
+.log-prefix:hover {
+  background: #e5dbff;
+}
+
+.log-prefix sub {
+  font-size: 0.64em;
+  line-height: 1;
+  transform: translateY(0.28em);
+  margin-left: 1px;
+}
+
+.log-body {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: 1.5px solid #d0bfff;
+  border-left: 1.5px dashed #b197fc;
+  border-radius: 0 9px 9px 0;
+  background: rgba(243, 240, 255, 0.55);
+}
+
+.block:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.block:active {
+  cursor: grabbing;
+}
+
+.block.is-number {
+  background: var(--num-bg);
+  border-color: var(--num-border);
+  color: var(--num-text);
+}
+
+.block.is-negative {
+  background: var(--neg-bg);
+  border-color: var(--neg-border);
+  color: var(--neg-text);
+}
+
+.block.is-var {
+  background: var(--var-bg);
+  border-color: var(--var-border);
+  color: var(--var-text);
+  font-style: italic;
+}
+
+.block.is-zero {
+  background: #f1f3f5;
+  border-color: #ced4da;
+  color: #495057;
+}
+
+.block.is-dragging-source {
+  opacity: 0.25;
+  transform: scale(0.94);
+}
+
+.block.computable-highlight {
+  box-shadow: 0 0 0 3px rgba(245, 159, 0, 0.55), 0 4px 12px rgba(245, 159, 0, 0.25);
+}
+
+.mul-dot {
+  font-size: calc(var(--block-font) * 0.72);
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: 0 2px;
+}
+
+.div-symbol {
+  font-size: calc(var(--block-font) * 0.85);
+  font-weight: 800;
+  color: #d97706;
+  padding: 0 4px;
+}
+
+/* Fraction ("Over") Layout */
+.fraction-box {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+}
+
+.fraction-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.fraction-bar {
+  width: 100%;
+  min-width: 54px;
+  height: 3.5px;
+  background: var(--text);
+  border-radius: 99px;
+}
+
+.fraction-den {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  justify-content: center;
+}
+
+/* Parenthesized Group Block */
+.group-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--group-bg);
+  border: 2px solid var(--group-border);
+  border-radius: 14px;
+  padding: 6px 10px;
+}
+
+.paren-glyph {
+  font-size: calc(var(--block-font) * 1.15);
+  font-weight: 400;
+  color: var(--group-text);
+  line-height: 1;
+}
+
+/* Drop Insertion Marker */
+.drop-indicator {
+  width: 4px;
+  height: 54px;
+  border-radius: 99px;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(59, 91, 219, 0.5);
+  animation: pulseBar 0.9s infinite alternate;
+}
+
+@keyframes pulseBar {
+  from { opacity: 0.6; transform: scaleY(0.92); }
+  to { opacity: 1; transform: scaleY(1.06); }
+}
+
+/* Floating Drag Ghost */
+.drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transform: translate(-50%, -50%);
+}
+
+.drag-ghost-content {
+  transform: scale(1.08) rotate(-1.5deg);
+  filter: drop-shadow(0 14px 24px rgba(24, 32, 51, 0.24));
+  transition: transform 0.12s ease;
+}
+
+.drag-ghost-badge {
+  background: #182033;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.drag-ghost-badge.badge-flip {
+  background: #0ca678;
+}
+
+.drag-ghost-badge.badge-divide {
+  background: #d97706;
+}
+
+.drag-ghost-badge.badge-invalid {
+  background: #e03131;
+}
+
+/* Feedback & Solved Banners */
+.feedback-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  padding: 10px 4px 2px;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.feedback-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #9ca3af;
+  flex-shrink: 0;
+}
+
+.feedback-bar.is-warning {
+  background: transparent;
+  border-color: var(--border);
+  color: #b91c1c;
+}
+
+.feedback-bar.is-warning .feedback-dot {
+  background: #dc2626;
+}
+
+.feedback-bar.is-action {
+  background: transparent;
+  border-color: var(--border);
+  color: #1e40af;
+}
+
+.feedback-bar.is-action .feedback-dot {
+  background: #2563eb;
+}
+
+.solved-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: linear-gradient(135deg, #ecfdf5, #e6fcf5);
+  border: 2px solid #6ee7b7;
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+.solved-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.solved-badge {
+  background: var(--success);
+  color: #fff;
+  font-weight: 750;
+  font-size: 0.88rem;
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+
+.solved-summary {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #065f46;
+  font-family: 'Cambria Math', 'Segoe UI', sans-serif;
+}
+
+.verify-box {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 0.96rem;
+  color: #166534;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.verify-box code {
+  font-family: 'Cambria Math', 'Segoe UI', monospace;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+/* Per-block Expand Button under bracket terms */
+.term-node.has-expand-btn {
+  margin-bottom: 24px;
+}
+
+.term-expand-btn {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1px solid #d0bfff;
+  background: #f3f0ff;
+  color: #5f3dc4;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 5px rgba(95, 61, 196, 0.12);
+  transition: background 0.14s ease, transform 0.12s ease, box-shadow 0.14s ease;
+  z-index: 2;
+}
+
+.term-expand-btn:hover {
+  background: #e5dbff;
+  transform: translateX(-50%) translateY(-1px);
+  box-shadow: 0 3px 8px rgba(95, 61, 196, 0.22);
+}
+
+.term-expand-btn:active {
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Both Sides Operation Dock (Minimalistic) */
+.both-sides-bar {
+  display: flex;
+  justify-content: center;
+  padding: 2px 0 4px;
+}
+
+.both-dock {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  max-width: 100%;
+}
+
+.both-op-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+
+.both-op-extra {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.both-op-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--border);
+  margin: 0 3px;
+}
+
+.both-op-btn,
+.both-more-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 8px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 8px;
+  font-family: 'Cambria Math', 'Segoe UI', system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.both-more-btn {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  padding: 0 7px;
+}
+
+.both-op-btn:hover,
+.both-more-btn:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.both-op-btn.active {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.both-more-btn.active {
+  color: var(--text);
+}
+
+.both-operand-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.both-dock-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--border);
+  margin: 0 2px;
+}
+
+#both-operand-input {
+  width: 116px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.94rem;
+  font-weight: 600;
+  font-family: 'Cambria Math', 'Segoe UI', monospace;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+#both-operand-input::placeholder {
+  color: #9ca3af;
+  font-weight: 500;
+}
+
+#both-operand-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(24, 24, 27, 0.08);
+}
+
+.both-apply-btn {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 8px !important;
+}
+
+/* Visual cue in Both Sides mode: calm stage, factors aren't dragged across = */
+body.mode-both-sides .block[data-draggable="1"]:not(.term-single-block),
+body.mode-both-sides .power-exp[data-draggable="1"],
+body.mode-both-sides .root-prefix[data-draggable="1"],
+body.mode-both-sides .log-prefix[data-draggable="1"] {
+  cursor: default;
+}
+
+body.mode-both-sides .block[data-draggable="1"]:not(.term-single-block):hover,
+body.mode-both-sides .power-exp[data-draggable="1"]:hover {
+  transform: none;
+  box-shadow: var(--shadow-sm);
+}
+
+body.mode-both-sides .root-prefix[data-draggable="1"]:hover {
+  background: #fff4e6;
+}
+
+body.mode-both-sides .log-prefix[data-draggable="1"]:hover {
+  background: #f3f0ff;
+}
+
+body.mode-both-sides .term-card-handle {
+  opacity: 0.35;
+}
+
+body.mode-both-sides .term-card:hover .term-card-handle {
+  opacity: 1;
+}
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header & Equation Input -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="4.25" width="12" height="2.2" rx="1.1" fill="currentColor"/><rect x="2" y="9.55" width="12" height="2.2" rx="1.1" fill="currentColor"/></svg>
+        </div>
+        <h1>EquaBlocks</h1>
+      </div>
+
+      <form id="equation-form" class="equation-input-wrap" autocomplete="off">
+        <div class="input-box">
+          <label for="equation-input" class="sr-only">Enter an equation</label>
+          <input
+            id="equation-input"
+            type="text"
+            value="2x - 1 = 3"
+            placeholder="Type an equation, e.g. 2x - 1 = 3"
+            spellcheck="false"
+          />
+          <button type="submit" id="load-btn" class="btn btn-primary btn-icon-solid" title="Load equation (Enter)" aria-label="Load equation">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M12.5 4v4a2 2 0 0 1-2 2H4M6.5 7.5L4 10l2.5 2.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" id="presets-toggle-btn" class="btn btn-icon" title="Example equations" aria-label="Example equations" aria-expanded="false">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><line x1="3" y1="4.5" x2="13" y2="4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="3" y1="8" x2="13" y2="8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="3" y1="11.5" x2="9.5" y2="11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </form>
+
+      <div class="top-toggles">
+        <div class="segmented" role="group" aria-label="Solving mode">
+          <button type="button" id="solving-mode-move" class="seg-btn seg-icon active" title="Move Across = (drag blocks across =)" aria-label="Move Across =">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><line x1="9" y1="2.5" x2="9" y2="15.5" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2" opacity="0.5"/><path d="M3.5 6.8h10.5M11.5 4.3L14 6.8l-2.5 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 11.4H4M6.5 8.9L4 11.4l2.5 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" id="solving-mode-both" class="seg-btn seg-icon" title="Both Sides (apply same operation to both sides)" aria-label="Both Sides">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><line x1="9" y1="3" x2="9" y2="14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="5.5" y1="14.5" x2="12.5" y2="14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="3.2" y1="6" x2="14.8" y2="6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3.2 6l-1.5 3.8h3L3.2 6zM14.8 6l-1.5 3.8h3L14.8 6z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="segmented" role="group" aria-label="Division display style">
+          <button type="button" id="mode-fraction" class="seg-btn seg-icon active" title="Fraction (Over)" aria-label="Fraction (Over)">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="6" y="2.5" width="6" height="4" rx="1" stroke="currentColor" stroke-width="1.5"/><line x1="3.5" y1="9" x2="14.5" y2="9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="6" y="11.5" width="6" height="4" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>
+          </button>
+          <button type="button" id="mode-inline" class="seg-btn seg-icon" title="Inline Divide (÷)" aria-label="Inline Divide (÷)">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="4.5" r="1.4" fill="currentColor"/><line x1="3.5" y1="9" x2="14.5" y2="9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="13.5" r="1.4" fill="currentColor"/></svg>
+          </button>
+        </div>
+        <button type="button" id="equal-align-btn" class="btn btn-icon" title="Center = (pin = at stage center)" aria-label="Center =">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><line x1="9" y1="2" x2="9" y2="5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/><line x1="9" y1="13" x2="9" y2="16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/><rect x="5" y="6.7" width="8" height="1.6" rx="0.8" fill="currentColor"/><rect x="5" y="9.7" width="8" height="1.6" rx="0.8" fill="currentColor"/><path d="M2 9h1.5M14.5 9H16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity="0.45"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Presets Bar (hidden by default for minimalism) -->
+    <section id="presets-bar" class="presets-bar hidden" aria-label="Example equations">
+      <span class="presets-label">Examples:</span>
+      <button type="button" class="preset-chip" data-eq="2x - 1 = 3">2x − 1 = 3</button>
+      <button type="button" class="preset-chip" data-eq="3x + 5 = 20">3x + 5 = 20</button>
+      <button type="button" class="preset-chip" data-eq="5x - 3 = 2x + 9">5x − 3 = 2x + 9</button>
+      <button type="button" class="preset-chip" data-eq="x/4 + 2 = 5">x/4 + 2 = 5</button>
+      <button type="button" class="preset-chip" data-eq="2(x + 3) = 10">2(x + 3) = 10</button>
+      <button type="button" class="preset-chip" data-eq="3(2x + 1) + 2(x - 1) = 1">3(2x + 1) + 2(x − 1) = 1</button>
+      <button type="button" class="preset-chip" data-eq="-2x + 7 = 1">−2x + 7 = 1</button>
+      <button type="button" class="preset-chip" data-eq="2x^2 - 8 = 0">2x² − 8 = 0</button>
+      <button type="button" class="preset-chip" data-eq="√(x + 1) = 3">√(x + 1) = 3</button>
+      <button type="button" class="preset-chip" data-eq="2^x = 8">2^x = 8</button>
+      <button type="button" class="preset-chip" data-eq="log_2(x + 1) = 3">log₂(x + 1) = 3</button>
+    </section>
+
+    <div id="input-error" class="error-banner hidden" role="alert"></div>
+
+    <!-- Main Interactive Stage -->
+    <main class="workspace">
+      <section class="stage-card">
+        <div class="stage-toolbar">
+          <div class="toolbar-group toolbar-icons">
+            <button type="button" id="undo-btn" class="btn btn-icon" disabled title="Undo (Ctrl+Z)" aria-label="Undo">
+              <svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 7.5H11a3.75 3.75 0 0 1 0 7.5H8" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.2 4.8L4.5 7.5l2.7 2.7" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button type="button" id="redo-btn" class="btn btn-icon" disabled title="Redo (Ctrl+Y)" aria-label="Redo">
+              <svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M13.5 7.5H7a3.75 3.75 0 0 0 0 7.5h3" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.8 4.8l2.7 2.7-2.7 2.7" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button type="button" id="reset-btn" class="btn btn-icon" disabled title="Reset" aria-label="Reset">
+              <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.2 9a4.8 4.8 0 1 1 1.4 3.4" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/><path d="M4.2 5.4V9h3.6" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+
+          <div class="toolbar-group">
+            <button type="button" id="compute-btn" class="btn btn-compute" disabled title="Compute arithmetic and combine like terms">
+              <span>Compute</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Draggable Equation Canvas -->
+        <div id="equation-stage" class="equation-stage" aria-label="Interactive equation blocks">
+          <div id="side-left" class="eq-side" data-side="left"></div>
+          <div id="equals-divider" class="equals-divider" aria-hidden="true">
+            <div class="balance-line"></div>
+            <div class="equals-pill">
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="4.25" width="12" height="2" rx="1" fill="currentColor"/><rect x="2" y="9.75" width="12" height="2" rx="1" fill="currentColor"/></svg>
+            </div>
+            <div class="balance-line"></div>
+          </div>
+          <div id="side-right" class="eq-side" data-side="right"></div>
+        </div>
+
+        <!-- Both-Sides Operation Dock (Both Sides Mode) -->
+        <form id="both-sides-bar" class="both-sides-bar hidden" autocomplete="off">
+          <div class="both-dock">
+            <div class="both-op-group" role="group" aria-label="Operation to apply on both sides">
+              <button type="button" class="both-op-btn active" data-op="add" title="Add to both sides">+</button>
+              <button type="button" class="both-op-btn" data-op="sub" title="Subtract from both sides">−</button>
+              <button type="button" class="both-op-btn" data-op="mul" title="Multiply both sides">×</button>
+              <button type="button" class="both-op-btn" data-op="div" title="Divide both sides">÷</button>
+              <div id="both-op-extra" class="both-op-extra hidden">
+                <span class="both-op-sep" aria-hidden="true"></span>
+                <button type="button" class="both-op-btn" data-op="pow" title="Raise both sides to a power">^</button>
+                <button type="button" class="both-op-btn" data-op="sqrt" title="Take square root (±√) of both sides">±√</button>
+                <button type="button" class="both-op-btn" data-op="cbrt" title="Take cube root (∛) of both sides">∛</button>
+                <button type="button" class="both-op-btn" data-op="log" title="Take logarithm of both sides">log</button>
+                <button type="button" class="both-op-btn" data-op="exp" title="Exponentiate both sides (base^)">b^</button>
+              </div>
+              <button type="button" id="both-more-btn" class="both-more-btn" title="More operations (^, √, log)" aria-label="More operations" aria-expanded="false">⋯</button>
+            </div>
+            <div id="both-operand-wrap" class="both-operand-wrap">
+              <span class="both-dock-sep" aria-hidden="true"></span>
+              <input
+                id="both-operand-input"
+                type="text"
+                placeholder="value"
+                aria-label="Operand value"
+                spellcheck="false"
+              />
+            </div>
+            <button type="submit" id="both-apply-btn" class="btn btn-primary btn-icon-solid both-apply-btn" title="Apply to both sides (Enter)" aria-label="Apply to both sides">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8h9M9 4.5L12.5 8 9 11.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </form>
+
+        <!-- Pedagogical Feedback / Solved Banner -->
+        <div id="feedback-bar" class="feedback-bar">
+          <span class="feedback-dot" aria-hidden="true"></span>
+          <span id="feedback-text">Drag any block across the <strong>=</strong> sign to move it to the other side, or reorder blocks on the same side.</span>
+        </div>
+
+        <!-- Solved & Verify Banner -->
+        <div id="solved-banner" class="solved-banner hidden">
+          <div class="solved-main">
+            <span class="solved-badge">✓ Solved!</span>
+            <span id="solved-summary" class="solved-summary"></span>
+          </div>
+          <div class="solved-actions">
+            <button type="button" id="verify-btn" class="btn btn-verify">Check Answer</button>
+          </div>
+        </div>
+        <div id="verify-box" class="verify-box hidden"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Floating Drag Ghost -->
+  <div id="drag-ghost" class="drag-ghost hidden" aria-hidden="true">
+    <div id="drag-ghost-content" class="drag-ghost-content"></div>
+    <div id="drag-ghost-badge" class="drag-ghost-badge"></div>
+  </div>
+
+  <script>
+/**
+ * Interactive Math Equation Block Engine
+ * Supports parsing, AST representation, algebraic term/factor/power/root moves,
+ * multi-term division/multiplication, step-by-step arithmetic computation,
+ * expansion, and solution verification.
+ * Exposed on globalThis.MathEngine (works over file:// and http://) and module.exports.
+ */
+(function (root) {
+'use strict';
+
+let nextUid = 1;
+function uid(prefix = 'n') {
+  return `${prefix}_${nextUid++}`;
+}
+
+function resetUid(val = 1) {
+  nextUid = val;
+}
+
+function cloneAst(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+function gcd(a, b) {
+  a = Math.abs(Math.round(a));
+  b = Math.abs(Math.round(b));
+  while (b !== 0) {
+    const t = b;
+    b = a % b;
+    a = t;
+  }
+  return a || 1;
+}
+
+function isApproxInt(n) {
+  return Math.abs(n - Math.round(n)) < 1e-9;
+}
+
+function roundClean(n) {
+  if (isApproxInt(n)) return Math.round(n);
+  return Math.round(n * 1e9) / 1e9;
+}
+
+function makeNum(value) {
+  return { id: uid('f'), type: 'number', value: roundClean(value) };
+}
+
+function makeVar(name) {
+  return { id: uid('f'), type: 'var', name };
+}
+
+function makeConst(name) {
+  return { id: uid('f'), type: 'const', name };
+}
+
+function makeGroup(terms) {
+  return { id: uid('g'), type: 'group', terms };
+}
+
+function makePower(base, exp) {
+  return { id: uid('p'), type: 'power', base, exp };
+}
+
+function makeRoot(index, radicandTerms) {
+  return { id: uid('r'), type: 'root', index, radicandTerms };
+}
+
+function makeLog(base, argTerms) {
+  return { id: uid('l'), type: 'log', base, argTerms };
+}
+
+function makeTerm(sign = 1, num = [], den = [], pm = false) {
+  return { id: uid('t'), sign: sign >= 0 ? 1 : -1, pm: Boolean(pm), num, den };
+}
+
+function makeZeroTerm() {
+  return makeTerm(1, [makeNum(0)], [], false);
+}
+
+function isZeroTerm(term) {
+  if (!term || term.num.length === 0) return false;
+  const hasZeroNum = term.num.some(f => f.type === 'number' && f.value === 0);
+  const hasZeroDen = term.den.some(f => f.type === 'number' && f.value === 0);
+  return hasZeroNum && !hasZeroDen;
+}
+
+function isZeroSide(side) {
+  return side.terms.length === 1 && isZeroTerm(side.terms[0]);
+}
+
+function integerRoot(val, idx) {
+  if (!isApproxInt(idx) || idx < 2) return null;
+  const n = Math.round(idx);
+  if (val < 0 && n % 2 === 0) return null;
+  const absVal = Math.abs(val);
+  const r = Math.pow(absVal, 1 / n);
+  const rounded = Math.round(r);
+  if (Math.abs(Math.pow(rounded, n) - absVal) < 1e-9) {
+    return val < 0 ? -rounded : rounded;
+  }
+  return null;
+}
+
+function exactRationalLog(baseVal, argVal) {
+  if (!(baseVal > 0 && baseVal !== 1 && argVal > 0)) return null;
+  const val = Math.log(argVal) / Math.log(baseVal);
+  if (isApproxInt(val)) {
+    const k = Math.round(val);
+    if (Math.abs(Math.pow(baseVal, k) - argVal) < 1e-9) {
+      return { num: k, den: 1 };
+    }
+  }
+  for (let q = 2; q <= 12; q++) {
+    const p = Math.round(val * q);
+    if (p !== 0 && Math.abs(Math.pow(baseVal, p / q) - argVal) < 1e-9) {
+      const g = gcd(p, q);
+      return { num: p / g, den: q / g };
+    }
+  }
+  return null;
+}
+
+function toSubscript(str) {
+  const map = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉', '.': '.' };
+  return String(str).split('').map(c => map[c] || c).join('');
+}
+
+// ============================================================================
+// TOKENIZER & PARSER
+// ============================================================================
+
+function tokenize(input) {
+  const tokens = [];
+  let i = 0;
+  // Normalize unicode operators, superscripts & subscripts
+  const s = input
+    .replace(/−/g, '-')
+    .replace(/×/g, '*')
+    .replace(/÷/g, '/')
+    .replace(/²/g, '^2')
+    .replace(/³/g, '^3')
+    .replace(/√/g, 'sqrt')
+    .replace(/[₀₁₂₃₄₅₆₇₈₉]/g, c => String('₀₁₂₃₄₅₆₇₈₉'.indexOf(c)));
+
+  while (i < s.length) {
+    const ch = s[i];
+    if (/\s/.test(ch)) {
+      i++;
+      continue;
+    }
+    if (/[0-9.]/.test(ch)) {
+      let numStr = '';
+      let dots = 0;
+      while (i < s.length && /[0-9.]/.test(s[i])) {
+        if (s[i] === '.') dots++;
+        numStr += s[i++];
+      }
+      if (dots > 1 || numStr === '.') {
+        throw new Error(`Invalid number "${numStr}"`);
+      }
+      tokens.push({ type: 'NUM', value: parseFloat(numStr) });
+      continue;
+    }
+    if (s.slice(i, i + 4).toLowerCase() === 'sqrt' && !/[a-zA-Z]/.test(s[i + 4] || '')) {
+      tokens.push({ type: 'FUNC', value: 'sqrt' });
+      i += 4;
+      continue;
+    }
+    if (s.slice(i, i + 4).toLowerCase() === 'cbrt' && !/[a-zA-Z]/.test(s[i + 4] || '')) {
+      tokens.push({ type: 'FUNC', value: 'cbrt' });
+      i += 4;
+      continue;
+    }
+    if (s.slice(i, i + 2).toLowerCase() === 'ln' && !/[a-zA-Z]/.test(s[i + 2] || '')) {
+      tokens.push({ type: 'LOG', base: 'e' });
+      i += 2;
+      continue;
+    }
+    if (s.slice(i, i + 3).toLowerCase() === 'log' && !/[a-zA-Z]/.test(s[i + 3] || '')) {
+      i += 3;
+      let base = 10;
+      if (s[i] === '_') {
+        i++;
+        if (s[i] === 'e' && !/[a-zA-Z0-9]/.test(s[i + 1] || '')) {
+          base = 'e';
+          i++;
+        } else if (/[0-9.]/.test(s[i] || '')) {
+          let bStr = '';
+          while (i < s.length && /[0-9.]/.test(s[i])) bStr += s[i++];
+          base = parseFloat(bStr);
+        } else {
+          throw new Error('Expected base after "log_" (e.g. log_2(x) or log_e(x))');
+        }
+      } else if (/[0-9]/.test(s[i] || '')) {
+        let bStr = '';
+        while (i < s.length && /[0-9.]/.test(s[i])) bStr += s[i++];
+        base = parseFloat(bStr);
+      }
+      if (typeof base === 'number' && (!(base > 0) || base === 1 || Number.isNaN(base))) {
+        throw new Error('Logarithm base must be a positive number not equal to 1');
+      }
+      tokens.push({ type: 'LOG', base });
+      continue;
+    }
+    if (ch === 'e') {
+      tokens.push({ type: 'CONST', value: 'e' });
+      i++;
+      continue;
+    }
+    if (/[a-zA-Z]/.test(ch)) {
+      tokens.push({ type: 'VAR', value: ch });
+      i++;
+      continue;
+    }
+    if (ch === '+' || ch === '-' || ch === '*' || ch === '/' || ch === '^') {
+      tokens.push({ type: 'OP', value: ch });
+      i++;
+      continue;
+    }
+    if (ch === '(') {
+      tokens.push({ type: 'LPAREN', value: '(' });
+      i++;
+      continue;
+    }
+    if (ch === ')') {
+      tokens.push({ type: 'RPAREN', value: ')' });
+      i++;
+      continue;
+    }
+    throw new Error(`Unexpected character "${ch}"`);
+  }
+  return tokens;
+}
+
+function parseSide(str) {
+  const tokens = tokenize(str);
+  if (tokens.length === 0) {
+    throw new Error('Side of equation cannot be empty');
+  }
+  let pos = 0;
+
+  function peek() {
+    return tokens[pos] || null;
+  }
+
+  function consume(expectedType, expectedVal) {
+    const t = tokens[pos];
+    if (!t) throw new Error('Unexpected end of expression');
+    if (expectedType && t.type !== expectedType) {
+      throw new Error(`Expected ${expectedType} but found "${t.value}"`);
+    }
+    if (expectedVal && t.value !== expectedVal) {
+      throw new Error(`Expected "${expectedVal}" but found "${t.value}"`);
+    }
+    pos++;
+    return t;
+  }
+
+  function parseExpr() {
+    const terms = [];
+    let firstSign = 1;
+    if (peek() && peek().type === 'OP' && (peek().value === '+' || peek().value === '-')) {
+      firstSign = consume().value === '-' ? -1 : 1;
+    }
+    terms.push(parseTerm(firstSign));
+
+    while (peek() && peek().type === 'OP' && (peek().value === '+' || peek().value === '-')) {
+      const sign = consume().value === '-' ? -1 : 1;
+      terms.push(parseTerm(sign));
+    }
+    return terms;
+  }
+
+  function startsFactor(t) {
+    return t && (t.type === 'NUM' || t.type === 'VAR' || t.type === 'CONST' || t.type === 'LPAREN' || t.type === 'FUNC' || t.type === 'LOG');
+  }
+
+  function parseTerm(initialSign) {
+    let sign = initialSign;
+    const num = [];
+    const den = [];
+
+    const first = parsePower(true);
+    if (first._neg) {
+      sign *= -1;
+      delete first._neg;
+    }
+    num.push(first);
+
+    while (peek()) {
+      const t = peek();
+      if (t.type === 'OP' && t.value === '*') {
+        consume();
+        const f = parsePower(false);
+        if (f._neg) {
+          sign *= -1;
+          delete f._neg;
+        }
+        num.push(f);
+      } else if (t.type === 'OP' && t.value === '/') {
+        consume();
+        const f = parsePower(false);
+        if (f._neg) {
+          if (f.type === 'number') {
+            f.value = -f.value;
+          } else {
+            sign *= -1;
+          }
+          delete f._neg;
+        }
+        den.push(f);
+      } else if (startsFactor(t)) {
+        const f = parsePower(false);
+        if (f._neg) {
+          sign *= -1;
+          delete f._neg;
+        }
+        num.push(f);
+      } else {
+        break;
+      }
+    }
+
+    return normalizeSingleTerm(makeTerm(sign, num, den));
+  }
+
+  function parsePower(allowLeadingNeg) {
+    const atom = parseAtom(allowLeadingNeg);
+    if (peek() && peek().type === 'OP' && peek().value === '^') {
+      consume('OP', '^');
+      const neg = atom._neg;
+      if (neg) delete atom._neg;
+      const exp = parseExponent();
+      const p = makePower(atom, exp);
+      if (neg) p._neg = true;
+      return p;
+    }
+    return atom;
+  }
+
+  function parseExponent() {
+    const t = peek();
+    if (!t) throw new Error('Expected exponent after "^"');
+    let sign = 1;
+    if (t.type === 'OP' && (t.value === '-' || t.value === '+')) {
+      sign = consume().value === '-' ? -1 : 1;
+    }
+    const curr = peek();
+    if (!curr) throw new Error('Expected exponent value');
+    if (curr.type === 'NUM') {
+      consume();
+      return makeNum(sign * curr.value);
+    }
+    if (curr.type === 'VAR') {
+      consume();
+      if (sign < 0) {
+        return makeGroup([makeTerm(-1, [makeVar(curr.value)], [])]);
+      }
+      return makeVar(curr.value);
+    }
+    if (curr.type === 'LPAREN') {
+      consume('LPAREN');
+      const inner = parseExpr();
+      if (!peek() || peek().type !== 'RPAREN') throw new Error('Missing closing ")" in exponent');
+      consume('RPAREN');
+      if (inner.length === 1 && inner[0].den.length === 0 && inner[0].num.length === 1 && inner[0].num[0].type === 'number') {
+        return makeNum(sign * inner[0].sign * inner[0].num[0].value);
+      }
+      if (sign < 0) {
+        return makeGroup([makeTerm(-1, [makeGroup(inner)], [])]);
+      }
+      return makeGroup(inner);
+    }
+    throw new Error(`Invalid exponent "${curr.value}"`);
+  }
+
+  function parseAtom(allowLeadingNeg = true) {
+    const t = peek();
+    if (!t) throw new Error('Expected a number, variable, or "("');
+
+    let neg = false;
+    if (t.type === 'OP' && (t.value === '-' || t.value === '+')) {
+      neg = consume().value === '-';
+    }
+
+    const curr = peek();
+    if (!curr) throw new Error('Unexpected end after sign');
+
+    let factor;
+    if (curr.type === 'NUM') {
+      consume();
+      factor = makeNum(curr.value);
+    } else if (curr.type === 'CONST') {
+      consume();
+      factor = makeConst(curr.value);
+    } else if (curr.type === 'VAR') {
+      consume();
+      factor = makeVar(curr.value);
+    } else if (curr.type === 'LOG') {
+      const logTok = consume();
+      const baseFactor = logTok.base === 'e' ? makeConst('e') : makeNum(logTok.base);
+      if (peek() && peek().type === 'LPAREN') {
+        consume('LPAREN');
+        const innerTerms = parseExpr();
+        if (!peek() || peek().type !== 'RPAREN') throw new Error('Missing closing ")"');
+        consume('RPAREN');
+        factor = makeLog(baseFactor, innerTerms);
+      } else {
+        const innerAtom = parsePower(false);
+        const sgn = innerAtom._neg ? -1 : 1;
+        if (innerAtom._neg) delete innerAtom._neg;
+        factor = makeLog(baseFactor, [makeTerm(sgn, [innerAtom], [])]);
+      }
+    } else if (curr.type === 'FUNC') {
+      const fn = consume().value;
+      const idx = fn === 'cbrt' ? 3 : 2;
+      if (peek() && peek().type === 'LPAREN') {
+        consume('LPAREN');
+        const innerTerms = parseExpr();
+        if (!peek() || peek().type !== 'RPAREN') throw new Error('Missing closing ")"');
+        consume('RPAREN');
+        factor = makeRoot(idx, innerTerms);
+      } else {
+        const innerAtom = parsePower(false);
+        const sgn = innerAtom._neg ? -1 : 1;
+        if (innerAtom._neg) delete innerAtom._neg;
+        factor = makeRoot(idx, [makeTerm(sgn, [innerAtom], [])]);
+      }
+    } else if (curr.type === 'LPAREN') {
+      consume('LPAREN');
+      const innerTerms = parseExpr();
+      if (!peek() || peek().type !== 'RPAREN') {
+        throw new Error('Missing closing ")"');
+      }
+      consume('RPAREN');
+      factor = makeGroup(innerTerms);
+    } else {
+      throw new Error(`Unexpected "${curr.value}"`);
+    }
+
+    if (neg && allowLeadingNeg) {
+      factor._neg = true;
+    } else if (neg) {
+      factor._neg = true;
+    }
+    return factor;
+  }
+
+  const terms = parseExpr();
+  if (pos < tokens.length) {
+    throw new Error(`Unexpected "${tokens[pos].value}"`);
+  }
+  return { terms: unwrapTrivialGroupsInTerms(terms) };
+}
+
+function normalizeSingleTerm(term) {
+  for (const d of term.den) {
+    if (d.type === 'number' && d.value === 0) {
+      throw new Error('Division by zero is not allowed');
+    }
+  }
+  const newNum = [];
+  for (const f of term.num) {
+    if (f.type === 'group' && f.terms.length === 1 && f.terms[0].den.length === 0) {
+      const inner = f.terms[0];
+      if (inner.sign < 0) term.sign *= -1;
+      if (inner.pm) term.pm = true;
+      newNum.push(...inner.num);
+    } else {
+      newNum.push(f);
+    }
+  }
+  term.num = newNum;
+  return term;
+}
+
+function unwrapTrivialGroupsInTerms(terms) {
+  if (
+    terms.length === 1 &&
+    terms[0].sign === 1 &&
+    !terms[0].pm &&
+    terms[0].den.length === 0 &&
+    terms[0].num.length === 1 &&
+    terms[0].num[0].type === 'group'
+  ) {
+    return unwrapTrivialGroupsInTerms(terms[0].num[0].terms);
+  }
+  return terms;
+}
+
+function parseEquation(input) {
+  if (!input || typeof input !== 'string') {
+    throw new Error('Please enter an equation');
+  }
+  const parts = input.split('=');
+  if (parts.length < 2) {
+    throw new Error('Equation must contain an "=" sign (e.g. 2x - 1 = 3)');
+  }
+  if (parts.length > 2) {
+    throw new Error('Equation can only have one "=" sign');
+  }
+  const left = parseSide(parts[0]);
+  const right = parseSide(parts[1]);
+  return { left, right };
+}
+
+// ============================================================================
+// FORMATTING TO HUMAN READABLE STRING
+// ============================================================================
+
+function formatFactor(f, isDen = false) {
+  if (f.type === 'number') {
+    return f.value < 0 && isDen ? `(${f.value})` : String(f.value);
+  }
+  if (f.type === 'var') {
+    return f.name;
+  }
+  if (f.type === 'const') {
+    return f.name;
+  }
+  if (f.type === 'group') {
+    return `(${formatTerms(f.terms)})`;
+  }
+  if (f.type === 'power') {
+    const baseStr = f.base.type === 'group' || f.base.type === 'root' || f.base.type === 'log' || (f.base.type === 'number' && f.base.value < 0)
+      ? (f.base.type === 'group' ? formatFactor(f.base) : `(${formatFactor(f.base)})`)
+      : formatFactor(f.base);
+    const expStr = formatFactor(f.exp, false);
+    return `${baseStr}^${expStr}`;
+  }
+  if (f.type === 'root') {
+    const glyph = f.index === 3 ? '∛' : (f.index === 2 ? '√' : `${f.index}√`);
+    const inner = formatTerms(f.radicandTerms);
+    const needParens = f.radicandTerms.length > 1 || inner.startsWith('-') || inner.includes('/');
+    return needParens ? `${glyph}(${inner})` : `${glyph}${inner}`;
+  }
+  if (f.type === 'log') {
+    const inner = formatTerms(f.argTerms);
+    if (f.base.type === 'const' && f.base.name === 'e') {
+      return `ln(${inner})`;
+    }
+    const bStr = formatFactor(f.base, false);
+    return `log${toSubscript(bStr)}(${inner})`;
+  }
+  return '?';
+}
+
+function formatFactorList(factors, isDen = false) {
+  if (factors.length === 0) return '';
+  let out = '';
+  for (let i = 0; i < factors.length; i++) {
+    const prev = factors[i - 1];
+    const curr = factors[i];
+    if (i > 0) {
+      if (
+        (prev.type === 'number' && (curr.type === 'number' || curr.type === 'root' || curr.type === 'log')) ||
+        (prev.type === 'var' && curr.type === 'number') ||
+        (prev.type === 'const' && curr.type === 'number') ||
+        (prev.type === 'group' && curr.type === 'number') ||
+        (prev.type === 'power' && curr.type === 'number') ||
+        (prev.type === 'root' && curr.type === 'number') ||
+        (prev.type === 'log' && curr.type === 'number')
+      ) {
+        out += ' × ';
+      }
+    }
+    out += formatFactor(curr, isDen);
+  }
+  return out;
+}
+
+function formatTerm(term, isFirst = false) {
+  let prefix;
+  if (term.pm) {
+    prefix = isFirst ? '±' : ' ± ';
+  } else {
+    prefix = term.sign < 0 ? (isFirst ? '-' : ' - ') : (isFirst ? '' : ' + ');
+  }
+  const numStr = formatFactorList(term.num, false) || '1';
+  if (term.den.length === 0) {
+    return `${prefix}${numStr}`;
+  }
+  const denStr = term.den.length === 1
+    ? formatFactor(term.den[0], true)
+    : `(${formatFactorList(term.den, false)})`;
+  return `${prefix}${numStr}/${denStr}`;
+}
+
+function formatTerms(terms) {
+  return terms.map((t, idx) => formatTerm(t, idx === 0)).join('');
+}
+
+function formatEquation(eq) {
+  return `${formatTerms(eq.left.terms)} = ${formatTerms(eq.right.terms)}`;
+}
+
+// ============================================================================
+// ALGEBRAIC MOVES (DRAG & DROP)
+// ============================================================================
+
+function ensureSideNormalized(side) {
+  if (side.terms.length === 0) {
+    side.terms = [makeZeroTerm()];
+    return;
+  }
+  side.terms = unwrapTrivialGroupsInTerms(side.terms);
+}
+
+/**
+ * Move an entire term either within the same side (reorder) or across '=' (flip sign).
+ */
+function moveTerm(eq, sourceSideKey, termIndex, targetSideKey, targetIndex = null) {
+  const next = cloneAst(eq);
+  const srcSide = next[sourceSideKey];
+  const dstSide = next[targetSideKey];
+
+  if (termIndex < 0 || termIndex >= srcSide.terms.length) {
+    return { valid: false, reason: 'Term not found.' };
+  }
+
+  const [moved] = srcSide.terms.splice(termIndex, 1);
+
+  if (sourceSideKey === targetSideKey) {
+    let insertAt = targetIndex === null ? dstSide.terms.length : targetIndex;
+    if (insertAt > termIndex) insertAt--;
+    insertAt = Math.max(0, Math.min(dstSide.terms.length, insertAt));
+    if (insertAt === termIndex) {
+      return { valid: false, reason: 'No change' };
+    }
+    dstSide.terms.splice(insertAt, 0, moved);
+    ensureSideNormalized(dstSide);
+    return {
+      valid: true,
+      equation: next,
+      actionLabel: `Reordered ${formatTerm(moved, true)} on ${sourceSideKey === 'left' ? 'left' : 'right'} side`,
+      pedagogicalNote: 'Addition is commutative: rearranging terms on the same side keeps the value unchanged.'
+    };
+  }
+
+  const oldLabel = formatTerm(moved, true);
+  moved.sign = moved.sign > 0 ? -1 : 1;
+  const newLabel = moved.sign > 0 ? `+${formatTerm({ ...moved, sign: 1 }, true)}` : formatTerm(moved, true);
+
+  if (isZeroSide(dstSide)) {
+    dstSide.terms = [moved];
+  } else {
+    const insertAt = targetIndex === null
+      ? dstSide.terms.length
+      : Math.max(0, Math.min(dstSide.terms.length, targetIndex));
+    dstSide.terms.splice(insertAt, 0, moved);
+  }
+
+  ensureSideNormalized(srcSide);
+  ensureSideNormalized(dstSide);
+
+  const sideName = targetSideKey === 'right' ? 'right' : 'left';
+  const inverseOp = moved.sign > 0
+    ? `Added ${formatTerm({ ...moved, sign: 1 }, true)} to`
+    : `Subtracted ${formatTerm({ ...moved, sign: 1 }, true)} from`;
+
+  return {
+    valid: true,
+    equation: next,
+    actionLabel: `Moved ${oldLabel} to ${sideName} side → ${newLabel}`,
+    pedagogicalNote: `${inverseOp} both sides of the equation to keep it balanced.`
+  };
+}
+
+/**
+ * Divide both sides by an entire term when dragged "under" the opposite side's expression.
+ * Example: dragging +9 from 5x - 3 = 2x + 9 under LHS produces (5x - 3)/9 = 2x/9 + 1.
+ */
+function moveTermDivide(eq, sourceSideKey, termIndex, targetSideKey) {
+  if (sourceSideKey === targetSideKey) {
+    return { valid: false, reason: 'Drag under the opposite side to divide both sides.' };
+  }
+
+  const next = cloneAst(eq);
+  const srcSide = next[sourceSideKey];
+  const dstSide = next[targetSideKey];
+
+  if (termIndex < 0 || termIndex >= srcSide.terms.length) {
+    return { valid: false, reason: 'Term not found.' };
+  }
+
+  const movedTerm = srcSide.terms[termIndex];
+  if (isZeroTerm(movedTerm)) {
+    return { valid: false, reason: 'Cannot divide both sides by 0.' };
+  }
+
+  // Build the divisor factor representing movedTerm
+  let divisorFactor;
+  if (movedTerm.den.length === 0 && movedTerm.num.length === 1) {
+    const f = movedTerm.num[0];
+    if (f.type === 'number') {
+      divisorFactor = makeNum(movedTerm.sign * f.value);
+    } else if (movedTerm.sign > 0) {
+      divisorFactor = cloneAst(f);
+    } else {
+      divisorFactor = makeGroup([cloneAst(movedTerm)]);
+    }
+  } else {
+    divisorFactor = makeGroup([cloneAst(movedTerm)]);
+  }
+
+  // Divide target side (puts divisorFactor under dstSide's expression)
+  if (dstSide.terms.length === 1) {
+    dstSide.terms[0].den.push(cloneAst(divisorFactor));
+  } else {
+    dstSide.terms = [
+      makeTerm(1, [makeGroup(dstSide.terms)], [cloneAst(divisorFactor)])
+    ];
+  }
+  ensureSideNormalized(dstSide);
+
+  // Divide source side: movedTerm / movedTerm becomes +1, all other non-zero terms divide by divisorFactor
+  for (let i = 0; i < srcSide.terms.length; i++) {
+    if (i === termIndex) {
+      srcSide.terms[i] = makeTerm(1, [makeNum(1)], []);
+    } else if (!isZeroTerm(srcSide.terms[i])) {
+      srcSide.terms[i].den.push(cloneAst(divisorFactor));
+    }
+  }
+  ensureSideNormalized(srcSide);
+
+  const divLabel = formatFactor(divisorFactor, true);
+  return {
+    valid: true,
+    equation: next,
+    actionLabel: `Divided both sides by ${divLabel}`,
+    pedagogicalNote: `Divided both sides by ${divLabel}: placed ${divLabel} under the ${targetSideKey} expression and simplified ${formatTerm(movedTerm, true)} ÷ ${divLabel} = 1.`
+  };
+}
+
+/**
+ * Move a factor across '='.
+ * Supports BOTH single-term sides AND multi-term sides (by dividing/multiplying EVERY term on both sides!).
+ */
+function moveFactor(eq, sourceSideKey, termIndex, location, factorIndex, targetSideKey, includeTermSign = false) {
+  if (sourceSideKey === targetSideKey) {
+    return { valid: false, reason: 'Drag this block across the = sign to move it to the other side.' };
+  }
+
+  const next = cloneAst(eq);
+  const srcSide = next[sourceSideKey];
+  const dstSide = next[targetSideKey];
+
+  if (termIndex < 0 || termIndex >= srcSide.terms.length) {
+    return { valid: false, reason: 'Term not found.' };
+  }
+
+  const term = srcSide.terms[termIndex];
+  const list = term[location];
+  if (!list || factorIndex < 0 || factorIndex >= list.length) {
+    return { valid: false, reason: 'Factor not found.' };
+  }
+
+  const peekFactor = list[factorIndex];
+  if (location === 'num' && peekFactor.type === 'number' && peekFactor.value === 0) {
+    return { valid: false, reason: 'Cannot divide both sides by 0.' };
+  }
+
+  // On multi-term sides, allow distributing numeric/group constants across all terms;
+  // guide users to use the term handle when trying to divide every term by a variable.
+  if (srcSide.terms.length > 1 && peekFactor.type !== 'number') {
+    const fLabel = formatFactor(peekFactor);
+    return {
+      valid: false,
+      reason: `To move "${fLabel}" with multiple + / − terms, drag the ⇄ term grip to move the whole term instead.`
+    };
+  }
+
+  const [factor] = list.splice(factorIndex, 1);
+
+  let movedFactor = cloneAst(factor);
+  if (includeTermSign && term.sign < 0) {
+    term.sign = 1;
+    if (movedFactor.type === 'number') {
+      movedFactor.value = -movedFactor.value;
+    } else {
+      movedFactor = makeNum(-1);
+    }
+  }
+
+  if (term.num.length === 0) {
+    term.num.push(makeNum(1));
+  }
+
+  const isMultiTermSource = srcSide.terms.length > 1;
+
+  if (location === 'num') {
+    // Divide every other term on srcSide by movedFactor
+    for (let i = 0; i < srcSide.terms.length; i++) {
+      if (i === termIndex) continue;
+      if (!isZeroTerm(srcSide.terms[i])) {
+        srcSide.terms[i].den.push(cloneAst(movedFactor));
+      }
+    }
+    ensureSideNormalized(srcSide);
+
+    // Divide dstSide by movedFactor
+    if (isMultiTermSource) {
+      // Distribute division across EVERY term on dstSide
+      for (const dt of dstSide.terms) {
+        dt.den.push(cloneAst(movedFactor));
+      }
+    } else if (dstSide.terms.length === 1) {
+      dstSide.terms[0].den.push(cloneAst(movedFactor));
+    } else {
+      dstSide.terms = [
+        makeTerm(1, [makeGroup(dstSide.terms)], [cloneAst(movedFactor)])
+      ];
+    }
+    ensureSideNormalized(dstSide);
+
+    const fLabel = formatFactor(movedFactor, true);
+    return {
+      valid: true,
+      equation: next,
+      actionLabel: isMultiTermSource
+        ? `Divided all terms by ${fLabel}`
+        : `Moved ×${formatFactor(movedFactor)} to ${targetSideKey} side → ÷ ${fLabel}`,
+      pedagogicalNote: isMultiTermSource
+        ? `Divided every term on both sides by ${fLabel} to keep the equation balanced.`
+        : `Divided both sides by ${fLabel} (the inverse of multiplying by ${fLabel}).`
+    };
+  } else {
+    // Moving denominator -> multiply every other term on srcSide and dstSide by movedFactor
+    for (let i = 0; i < srcSide.terms.length; i++) {
+      if (i === termIndex) continue;
+      if (!isZeroTerm(srcSide.terms[i])) {
+        srcSide.terms[i].num.push(cloneAst(movedFactor));
+      }
+    }
+    ensureSideNormalized(srcSide);
+
+    if (isMultiTermSource) {
+      for (const dt of dstSide.terms) {
+        dt.num.push(cloneAst(movedFactor));
+      }
+    } else if (dstSide.terms.length === 1) {
+      dstSide.terms[0].num.push(cloneAst(movedFactor));
+    } else {
+      dstSide.terms = [
+        makeTerm(1, [cloneAst(movedFactor), makeGroup(dstSide.terms)], [])
+      ];
+    }
+    ensureSideNormalized(dstSide);
+
+    const fLabel = formatFactor(movedFactor, false);
+    return {
+      valid: true,
+      equation: next,
+      actionLabel: isMultiTermSource
+        ? `Multiplied all terms by ${fLabel}`
+        : `Moved ÷${fLabel} to ${targetSideKey} side → × ${fLabel}`,
+      pedagogicalNote: isMultiTermSource
+        ? `Multiplied every term on both sides by ${fLabel} to keep the equation balanced.`
+        : `Multiplied both sides by ${fLabel} (the inverse of dividing by ${fLabel}).`
+    };
+  }
+}
+
+/**
+ * Drag the exponent from a lone power term (e.g. x^2 = 9 or (x+1)^2 = 16) across '=' -> becomes root.
+ */
+function moveExponent(eq, sourceSideKey, termIndex, factorIndex, targetSideKey) {
+  if (sourceSideKey === targetSideKey) {
+    return { valid: false, reason: 'Drag the exponent across = to take the root of the other side.' };
+  }
+
+  const next = cloneAst(eq);
+  const srcSide = next[sourceSideKey];
+  const dstSide = next[targetSideKey];
+
+  if (srcSide.terms.length > 1) {
+    return {
+      valid: false,
+      reason: 'Move + / − terms first! You cannot take a root across addition or subtraction.'
+    };
+  }
+
+  const term = srcSide.terms[0];
+  if (term.den.length > 0 || term.num.length > 1 || term.sign < 0) {
+    return {
+      valid: false,
+      reason: 'Isolate the power term first (move any multiplier, divisor, or − sign before taking the root).'
+    };
+  }
+
+  const pow = term.num[factorIndex];
+  if (!pow || pow.type !== 'power') {
+    return { valid: false, reason: 'Exponent not found.' };
+  }
+
+  if (pow.exp.type !== 'number' || !isApproxInt(pow.exp.value) || pow.exp.value < 2) {
+    return { valid: false, reason: 'Only integer exponents ≥ 2 can be moved as a root. To solve for a variable exponent, drag the base across = to take a logarithm!' };
+  }
+
+  const expVal = Math.round(pow.exp.value);
+  // Replace power with its base on srcSide
+  term.num[factorIndex] = cloneAst(pow.base);
+  ensureSideNormalized(srcSide);
+
+  const rootFactor = makeRoot(expVal, cloneAst(dstSide.terms));
+  const usePm = expVal % 2 === 0 && !isZeroSide(dstSide);
+  dstSide.terms = [makeTerm(1, [rootFactor], [], usePm)];
+  ensureSideNormalized(dstSide);
+
+  const rootSymbol = expVal === 2 ? (usePm ? '±√' : '√') : (expVal === 3 ? '∛' : `${expVal}√`);
+  return {
+    valid: true,
+    equation: next,
+    actionLabel: `Moved ^${expVal} to ${targetSideKey} side → ${rootSymbol}`,
+    pedagogicalNote: expVal % 2 === 0
+      ? `Took the ${expVal === 2 ? 'square' : expVal + 'th'} root of both sides (including ± for even powers!).`
+      : `Took the ${expVal === 3 ? 'cube' : expVal + 'th'} root of both sides.`
+  };
+}
+
+/**
+ * Drag a radical (√ / ∛) from a lone root term (e.g. √(x + 1) = 3) across '=' -> becomes power.
+ */
+function moveRoot(eq, sourceSideKey, termIndex, factorIndex, targetSideKey) {
+  if (sourceSideKey === targetSideKey) {
+    return { valid: false, reason: 'Drag the root across = to raise the other side to a power.' };
+  }
+
+  const next = cloneAst(eq);
+  const srcSide = next[sourceSideKey];
+  const dstSide = next[targetSideKey];
+
+  if (srcSide.terms.length > 1) {
+    return {
+      valid: false,
+      reason: 'Move + / − terms first before removing the root.'
+    };
+  }
+
+  const term = srcSide.terms[0];
+  if (term.den.length > 0 || term.num.length > 1 || term.sign < 0) {
+    return {
+      valid: false,
+      reason: 'Isolate the root first (move any multiplier, divisor, or − sign before squaring/cubing).'
+    };
+  }
+
+  const rootF = term.num[factorIndex];
+  if (!rootF || rootF.type !== 'root') {
+    return { valid: false, reason: 'Root not found.' };
+  }
+
+  const idx = rootF.index;
+  // Unwrap radicand onto srcSide
+  srcSide.terms = cloneAst(rootF.radicandTerms);
+  ensureSideNormalized(srcSide);
+
+  // Raise dstSide to power idx
+  let base;
+  if (dstSide.terms.length === 1 && dstSide.terms[0].den.length === 0 && dstSide.terms[0].num.length === 1 && dstSide.terms[0].sign > 0) {
+    base = cloneAst(dstSide.terms[0].num[0]);
+  } else {
+    base = makeGroup(cloneAst(dstSide.terms));
+  }
+  dstSide.terms = [makeTerm(1, [makePower(base, makeNum(idx))], [])];
+  ensureSideNormalized(dstSide);
+
+  const rootSymbol = idx === 3 ? '∛' : (idx === 2 ? '√' : `${idx}√`);
+  return {
+    valid: true,
+    equation: next,
+    actionLabel: `Moved ${rootSymbol} to ${targetSideKey} side → ^${idx}`,
+    pedagogicalNote: `Raised both sides to the power of ${idx} (the inverse of ${rootSymbol}).`
+  };
+}
+
+/**
+ * Drag the base from a lone exponential term (e.g. 2^x = 8 or 3^(x+1) = 27) across '=' -> becomes log_base.
+ */
+function movePowerBase(eq, sourceSideKey, termIndex, factorIndex, targetSideKey) {
+  if (sourceSideKey === targetSideKey) {
+    return { valid: false, reason: 'Drag the exponential base across = to take a logarithm.' };
+  }
+
+  const next = cloneAst(eq);
+  const srcSide = next[sourceSideKey];
+  const dstSide = next[targetSideKey];
+
+  if (srcSide.terms.length > 1) {
+    return {
+      valid: false,
+      reason: 'Move + / − terms first before taking a logarithm.'
+    };
+  }
+
+  const term = srcSide.terms[0];
+  if (term.den.length > 0 || term.num.length > 1 || term.sign < 0) {
+    return {
+      valid: false,
+      reason: 'Isolate the exponential term first (move any multiplier, divisor, or − sign before taking a logarithm).'
+    };
+  }
+
+  const pow = term.num[factorIndex];
+  if (!pow || pow.type !== 'power') {
+    return { valid: false, reason: 'Power term not found.' };
+  }
+
+  if (pow.base.type === 'var') {
+    return {
+      valid: false,
+      reason: `Drag the exponent across = to take a root, rather than the variable base "${pow.base.name}".`
+    };
+  }
+
+  let baseVal = null;
+  if (pow.base.type === 'number') {
+    baseVal = pow.base.value;
+  } else if (pow.base.type === 'const' && pow.base.name === 'e') {
+    baseVal = Math.E;
+  } else if (pow.base.type === 'group') {
+    const v = evaluateFactor(pow.base, '__none__', 0);
+    if (v !== null) baseVal = v;
+  }
+
+  if (baseVal === null || !(baseVal > 0) || baseVal === 1) {
+    return {
+      valid: false,
+      reason: 'Logarithm base must be a positive number not equal to 1.'
+    };
+  }
+
+  // Leave the exponent on srcSide
+  if (pow.exp.type === 'group') {
+    srcSide.terms = cloneAst(pow.exp.terms);
+  } else {
+    term.num[factorIndex] = cloneAst(pow.exp);
+  }
+  ensureSideNormalized(srcSide);
+
+  // Wrap dstSide in log_base(...)
+  const logFactor = makeLog(cloneAst(pow.base), cloneAst(dstSide.terms));
+  dstSide.terms = [makeTerm(1, [logFactor], [])];
+  ensureSideNormalized(dstSide);
+
+  const isNatural = pow.base.type === 'const' && pow.base.name === 'e';
+  const bLabel = formatFactor(pow.base, false);
+  const logLabel = isNatural ? 'ln' : `log${toSubscript(bLabel)}`;
+  return {
+    valid: true,
+    equation: next,
+    actionLabel: `Moved base ${bLabel} to ${targetSideKey} side → ${logLabel}`,
+    pedagogicalNote: `Took ${logLabel} of both sides (the inverse of ${bLabel}^x).`
+  };
+}
+
+/**
+ * Drag a logarithm (e.g. log₂ or ln) from a lone log term across '=' -> raises base to the other side's power.
+ */
+function moveLog(eq, sourceSideKey, termIndex, factorIndex, targetSideKey) {
+  if (sourceSideKey === targetSideKey) {
+    return { valid: false, reason: 'Drag the logarithm across = to convert to exponential form.' };
+  }
+
+  const next = cloneAst(eq);
+  const srcSide = next[sourceSideKey];
+  const dstSide = next[targetSideKey];
+
+  if (srcSide.terms.length > 1) {
+    return {
+      valid: false,
+      reason: 'Move + / − terms first before removing the logarithm.'
+    };
+  }
+
+  const term = srcSide.terms[0];
+  if (term.den.length > 0 || term.num.length > 1 || term.sign < 0) {
+    return {
+      valid: false,
+      reason: 'Isolate the logarithm first (move any multiplier, divisor, or − sign first).'
+    };
+  }
+
+  const logF = term.num[factorIndex];
+  if (!logF || logF.type !== 'log') {
+    return { valid: false, reason: 'Logarithm not found.' };
+  }
+
+  // Unwrap log argument onto srcSide
+  srcSide.terms = cloneAst(logF.argTerms);
+  ensureSideNormalized(srcSide);
+
+  // Raise logF.base to the power of dstSide
+  let exp;
+  if (
+    dstSide.terms.length === 1 &&
+    dstSide.terms[0].den.length === 0 &&
+    dstSide.terms[0].num.length === 1 &&
+    dstSide.terms[0].sign > 0 &&
+    !dstSide.terms[0].pm
+  ) {
+    exp = cloneAst(dstSide.terms[0].num[0]);
+  } else if (
+    dstSide.terms.length === 1 &&
+    dstSide.terms[0].den.length === 0 &&
+    dstSide.terms[0].num.length === 1 &&
+    dstSide.terms[0].num[0].type === 'number' &&
+    !dstSide.terms[0].pm
+  ) {
+    exp = makeNum(dstSide.terms[0].sign * dstSide.terms[0].num[0].value);
+  } else {
+    exp = makeGroup(cloneAst(dstSide.terms));
+  }
+
+  dstSide.terms = [makeTerm(1, [makePower(cloneAst(logF.base), exp)], [])];
+  ensureSideNormalized(dstSide);
+
+  const isNatural = logF.base.type === 'const' && logF.base.name === 'e';
+  const bLabel = formatFactor(logF.base, false);
+  const logLabel = isNatural ? 'ln' : `log${toSubscript(bLabel)}`;
+  return {
+    valid: true,
+    equation: next,
+    actionLabel: `Moved ${logLabel} to ${targetSideKey} side → ${bLabel}^`,
+    pedagogicalNote: `Exponentiated both sides with base ${bLabel} (the inverse of ${logLabel}).`
+  };
+}
+
+/**
+ * Drag the implicit -1 sign chip from a lone "-x" term across '='.
+ */
+function moveNegativeOneSign(eq, sourceSideKey, targetSideKey) {
+  if (sourceSideKey === targetSideKey) {
+    return { valid: false, reason: 'Drag across the = sign to move the negative sign.' };
+  }
+  const next = cloneAst(eq);
+  const srcSide = next[sourceSideKey];
+  const dstSide = next[targetSideKey];
+
+  if (srcSide.terms.length !== 1 || srcSide.terms[0].sign >= 0) {
+    return { valid: false, reason: 'Move + / - terms first before moving the -1 coefficient.' };
+  }
+
+  srcSide.terms[0].sign = 1;
+  const negOne = makeNum(-1);
+
+  if (dstSide.terms.length === 1) {
+    dstSide.terms[0].den.push(negOne);
+  } else {
+    dstSide.terms = [makeTerm(1, [makeGroup(dstSide.terms)], [negOne])];
+  }
+  ensureSideNormalized(dstSide);
+
+  return {
+    valid: true,
+    equation: next,
+    actionLabel: `Moved ×(-1) to ${targetSideKey} side → ÷ (-1)`,
+    pedagogicalNote: 'Divided both sides by -1 to make the variable positive.'
+  };
+}
+
+// ============================================================================
+// ARITHMETIC COMPUTATION & SIMPLIFICATION ("Compute" button)
+// ============================================================================
+
+function factorSignature(f) {
+  if (f.type === 'var') return f.name;
+  if (f.type === 'const') return `const:${f.name}`;
+  if (f.type === 'power') {
+    if (f.base.type === 'var' && f.exp.type === 'number') {
+      return `${f.base.name}^${f.exp.value}`;
+    }
+    return null;
+  }
+  return null;
+}
+
+function analyzeSimpleTerm(term) {
+  if (term.pm) return null; // Don't merge ± terms automatically
+  let numProd = term.sign;
+  let denProd = 1;
+  const varFactors = [];
+  const keys = [];
+
+  for (const f of term.num) {
+    if (f.type === 'group' || f.type === 'root' || f.type === 'log') return null;
+    if (f.type === 'number') {
+      numProd *= f.value;
+    } else {
+      const sig = factorSignature(f);
+      if (!sig) return null;
+      keys.push(sig);
+      varFactors.push(f);
+    }
+  }
+  for (const f of term.den) {
+    if (f.type === 'group' || f.type === 'root' || f.type === 'power' || f.type === 'log') return null;
+    if (f.type === 'number') denProd *= f.value;
+    else if (f.type === 'var' || f.type === 'const') return null;
+  }
+
+  const combined = keys.map((k, i) => ({ k, f: varFactors[i] })).sort((a, b) => a.k.localeCompare(b.k));
+  return {
+    numProd,
+    denProd,
+    varKey: combined.map(c => c.k).join('*'),
+    varFactors: combined.map(c => c.f)
+  };
+}
+
+function simplifyFactorArithmetic(f) {
+  if (f.type === 'group') {
+    const res = computeTermsList(f.terms);
+    if (res.changed) {
+      return { factor: makeGroup(res.terms), changed: true, innerSimplified: true };
+    }
+    return { factor: f, changed: false };
+  }
+
+  if (f.type === 'power') {
+    let changed = false;
+    let base = cloneAst(f.base);
+    let exp = cloneAst(f.exp);
+
+    const baseRes = simplifyFactorArithmetic(base);
+    if (baseRes.changed) {
+      base = baseRes.factor;
+      changed = true;
+    }
+    const expRes = simplifyFactorArithmetic(exp);
+    if (expRes.changed) {
+      exp = expRes.factor;
+      changed = true;
+    }
+
+    // Unwrap 1-term group base if simple number/var
+    let baseSign = 1;
+    if (base.type === 'group' && base.terms.length === 1 && base.terms[0].den.length === 0 && base.terms[0].num.length === 1) {
+      const inner = base.terms[0];
+      if (inner.num[0].type === 'number') {
+        base = makeNum(inner.sign * inner.num[0].value);
+        changed = true;
+      } else if (inner.sign === 1) {
+        base = inner.num[0];
+        changed = true;
+      }
+    }
+
+    // If inner simplified first, stop to show intermediate step (e.g. (1+2)^2 -> 3^2)
+    if (changed && baseRes.changed) {
+      return { factor: makePower(base, exp), changed: true };
+    }
+
+    // (root_n(A))^n -> A
+    if (base.type === 'root' && exp.type === 'number' && isApproxInt(exp.value) && Math.round(exp.value) === base.index) {
+      return { factor: makeGroup(cloneAst(base.radicandTerms)), changed: true };
+    }
+
+    // b^(log_b(A)) -> A
+    let expNode = exp;
+    if (
+      exp.type === 'group' &&
+      exp.terms.length === 1 &&
+      exp.terms[0].sign === 1 &&
+      !exp.terms[0].pm &&
+      exp.terms[0].den.length === 0 &&
+      exp.terms[0].num.length === 1
+    ) {
+      expNode = exp.terms[0].num[0];
+    }
+    if (expNode.type === 'log') {
+      const sameLogBase =
+        (base.type === 'const' && expNode.base.type === 'const' && base.name === expNode.base.name) ||
+        (base.type === 'number' && expNode.base.type === 'number' && base.value === expNode.base.value);
+      if (sameLogBase) {
+        return { factor: makeGroup(cloneAst(expNode.argTerms)), changed: true };
+      }
+    }
+
+    if (exp.type === 'number') {
+      if (exp.value === 1) {
+        return { factor: base, changed: true };
+      }
+      if (exp.value === 0) {
+        return { factor: makeNum(1), changed: true };
+      }
+      if (base.type === 'number') {
+        const val = roundClean(Math.pow(base.value, exp.value));
+        if (Number.isFinite(val)) {
+          return { factor: makeNum(val), changed: true, signExtracted: val < 0 };
+        }
+      }
+    }
+
+    return { factor: changed ? makePower(base, exp) : f, changed };
+  }
+
+  if (f.type === 'root') {
+    const res = computeTermsList(f.radicandTerms);
+    if (res.changed) {
+      return { factor: makeRoot(f.index, res.terms), changed: true, innerSimplified: true };
+    }
+    // Check if radicand is A^n matching root index
+    if (f.radicandTerms.length === 1) {
+      const rt = f.radicandTerms[0];
+      if (rt.sign === 1 && !rt.pm && rt.den.length === 0 && rt.num.length === 1 && rt.num[0].type === 'power') {
+        const p = rt.num[0];
+        if (p.exp.type === 'number' && isApproxInt(p.exp.value) && Math.round(p.exp.value) === f.index) {
+          return { factor: cloneAst(p.base), changed: true };
+        }
+      }
+      const info = analyzeSimpleTerm(rt);
+      if (info && info.varFactors.length === 0) {
+        if (info.denProd === 1) {
+          const r = integerRoot(info.numProd, f.index);
+          if (r !== null) {
+            return { factor: makeNum(r), changed: true };
+          }
+        } else if (isApproxInt(info.numProd) && isApproxInt(info.denProd)) {
+          const rn = integerRoot(info.numProd, f.index);
+          const rd = integerRoot(info.denProd, f.index);
+          if (rn !== null && rd !== null) {
+            return {
+              factor: makeGroup([makeTerm(rn < 0 ? -1 : 1, [makeNum(Math.abs(rn))], [makeNum(rd)])]),
+              changed: true
+            };
+          }
+        }
+      }
+    }
+    return { factor: f, changed: false };
+  }
+
+  if (f.type === 'log') {
+    const res = computeTermsList(f.argTerms);
+    if (res.changed) {
+      return { factor: makeLog(f.base, res.terms), changed: true, innerSimplified: true };
+    }
+    if (f.argTerms.length === 1) {
+      const at = f.argTerms[0];
+      // log_b(b) = 1, ln(e) = 1, log_b(b^k) = k
+      if (at.sign === 1 && !at.pm && at.den.length === 0 && at.num.length === 1) {
+        const af = at.num[0];
+        if (
+          (af.type === 'const' && f.base.type === 'const' && af.name === f.base.name) ||
+          (af.type === 'number' && f.base.type === 'number' && af.value === f.base.value)
+        ) {
+          return { factor: makeNum(1), changed: true };
+        }
+        if (af.type === 'power') {
+          const sameBase =
+            (af.base.type === 'const' && f.base.type === 'const' && af.base.name === f.base.name) ||
+            (af.base.type === 'number' && f.base.type === 'number' && af.base.value === f.base.value);
+          if (sameBase) {
+            return { factor: cloneAst(af.exp), changed: true };
+          }
+        }
+      }
+
+      const info = analyzeSimpleTerm(at);
+      if (info && info.varFactors.length === 0) {
+        const argVal = info.numProd / info.denProd;
+        if (argVal === 1) {
+          return { factor: makeNum(0), changed: true };
+        }
+        if (f.base.type === 'number' && argVal > 0) {
+          const rat = exactRationalLog(f.base.value, argVal);
+          if (rat) {
+            if (rat.den === 1) {
+              return { factor: makeNum(rat.num), changed: true };
+            }
+            return {
+              factor: makeGroup([makeTerm(rat.num < 0 ? -1 : 1, [makeNum(Math.abs(rat.num))], [makeNum(rat.den)])]),
+              changed: true
+            };
+          }
+        }
+      }
+    }
+    return { factor: f, changed: false };
+  }
+
+  return { factor: f, changed: false };
+}
+
+function simplifySingleTermArithmetic(term) {
+  let changed = false;
+  const t = cloneAst(term);
+
+  // 1. Simplify inside factors (groups, powers, roots)
+  let hadInnerStep = false;
+  for (let i = 0; i < t.num.length; i++) {
+    const res = simplifyFactorArithmetic(t.num[i]);
+    if (res.changed) {
+      t.num[i] = res.factor;
+      changed = true;
+      if (res.innerSimplified) hadInnerStep = true;
+    }
+  }
+  for (let i = 0; i < t.den.length; i++) {
+    const res = simplifyFactorArithmetic(t.den[i]);
+    if (res.changed) {
+      t.den[i] = res.factor;
+      changed = true;
+      if (res.innerSimplified) hadInnerStep = true;
+    }
+  }
+
+  // Unwrap 1-term groups in num/den
+  let unwrapped = false;
+  const flattenedNum = [];
+  for (const f of t.num) {
+    if (f.type === 'group' && f.terms.length === 1 && f.terms[0].den.length === 0) {
+      const inner = f.terms[0];
+      if (inner.sign < 0) t.sign *= -1;
+      if (inner.pm) t.pm = true;
+      flattenedNum.push(...inner.num);
+      unwrapped = true;
+      changed = true;
+    } else if (f.type === 'group' && f.terms.length === 1 && t.num.length === 1 && t.den.length === 0) {
+      const inner = f.terms[0];
+      if (inner.sign < 0) t.sign *= -1;
+      if (inner.pm) t.pm = true;
+      flattenedNum.push(...inner.num);
+      t.den = [...inner.den];
+      unwrapped = true;
+      changed = true;
+    } else {
+      flattenedNum.push(f);
+    }
+  }
+  t.num = flattenedNum;
+
+  const flattenedDen = [];
+  for (const f of t.den) {
+    if (f.type === 'group' && f.terms.length === 1 && f.terms[0].den.length === 0) {
+      const inner = f.terms[0];
+      if (inner.sign < 0) t.sign *= -1;
+      flattenedDen.push(...inner.num);
+      unwrapped = true;
+      changed = true;
+    } else {
+      flattenedDen.push(f);
+    }
+  }
+  t.den = flattenedDen;
+
+  if (changed && (unwrapped || hadInnerStep)) {
+    return { term: t, changed: true };
+  }
+
+  // 2. Multiply numeric factors in num & den, reduce fraction
+  const numNumbers = t.num.filter(f => f.type === 'number');
+  const numOthers = t.num.filter(f => f.type !== 'number');
+  const denNumbers = t.den.filter(f => f.type === 'number');
+  const denOthers = t.den.filter(f => f.type !== 'number');
+
+  let nVal = 1;
+  for (const n of numNumbers) nVal *= n.value;
+  let dVal = 1;
+  for (const d of denNumbers) dVal *= d.value;
+
+  if (dVal === 0) return { term: t, changed };
+
+  let signFlip = 1;
+  if (nVal < 0) { signFlip *= -1; nVal = -nVal; }
+  if (dVal < 0) { signFlip *= -1; dVal = -dVal; }
+
+  if (numNumbers.length > 0 && nVal === 0) {
+    const alreadyZero = t.sign === 1 && !t.pm && t.num.length === 1 && t.num[0].type === 'number' && t.num[0].value === 0 && t.den.length === 0;
+    if (!alreadyZero) {
+      return { term: makeZeroTerm(), changed: true };
+    }
+    return { term: t, changed };
+  }
+
+  let reducedN = nVal;
+  let reducedD = dVal;
+  if (isApproxInt(nVal) && isApproxInt(dVal)) {
+    const g = gcd(nVal, dVal);
+    reducedN = Math.round(nVal) / g;
+    reducedD = Math.round(dVal) / g;
+  } else if (denNumbers.length > 0) {
+    reducedN = roundClean(nVal / dVal);
+    reducedD = 1;
+  }
+
+  const remNumOthers = [...numOthers];
+  const remDenOthers = [];
+  let varCancelled = false;
+  for (const df of denOthers) {
+    if (df.type === 'var' || df.type === 'const') {
+      const idx = remNumOthers.findIndex(nf => nf.type === df.type && nf.name === df.name);
+      if (idx !== -1) {
+        remNumOthers.splice(idx, 1);
+        varCancelled = true;
+        continue;
+      }
+    } else if (df.type === 'group') {
+      const dfFmt = formatFactor(df, false);
+      const idx = remNumOthers.findIndex(nf => nf.type === 'group' && formatFactor(nf, false) === dfFmt);
+      if (idx !== -1) {
+        remNumOthers.splice(idx, 1);
+        varCancelled = true;
+        continue;
+      }
+    }
+    remDenOthers.push(df);
+  }
+
+  const shouldSimplifyNumbers =
+    signFlip < 0 ||
+    numNumbers.length > 1 ||
+    denNumbers.length > 1 ||
+    (denNumbers.length === 1 && (reducedD === 1 || reducedN !== nVal || reducedD !== dVal)) ||
+    (numNumbers.length === 1 && numNumbers[0].value === 1 && remNumOthers.length > 0) ||
+    varCancelled;
+
+  if (shouldSimplifyNumbers) {
+    if (!t.pm) t.sign *= signFlip;
+    t.num = [];
+    if (reducedN !== 1 || remNumOthers.length === 0) {
+      t.num.push(makeNum(reducedN));
+    }
+    t.num.push(...remNumOthers);
+
+    t.den = [];
+    if (reducedD !== 1) {
+      t.den.push(makeNum(reducedD));
+    }
+    t.den.push(...remDenOthers);
+    changed = true;
+  }
+
+  return { term: t, changed };
+}
+
+function computeTermsList(terms) {
+  let anyChanged = false;
+  const simplifiedTerms = [];
+
+  for (const term of terms) {
+    const res = simplifySingleTermArithmetic(term);
+    if (res.changed) anyChanged = true;
+    simplifiedTerms.push(res.term);
+  }
+
+  let working = simplifiedTerms;
+  if (working.length > 1) {
+    const nonZero = working.filter(t => !isZeroTerm(t));
+    if (nonZero.length !== working.length) {
+      working = nonZero.length > 0 ? nonZero : [makeZeroTerm()];
+      anyChanged = true;
+    }
+  }
+
+  if (working.length > 1) {
+    const groups = new Map();
+    const order = [];
+
+    for (let i = 0; i < working.length; i++) {
+      const t = working[i];
+      const info = analyzeSimpleTerm(t);
+      const key = info ? `VAR:${info.varKey}` : `UNIQUE:${i}`;
+      if (!groups.has(key)) {
+        groups.set(key, []);
+        order.push(key);
+      }
+      groups.get(key).push({ term: t, info });
+    }
+
+    const combined = [];
+    for (const key of order) {
+      const items = groups.get(key);
+      if (items.length === 1 || !key.startsWith('VAR:')) {
+        for (const it of items) combined.push(it.term);
+      } else {
+        anyChanged = true;
+        const allInts = items.every(it => isApproxInt(it.info.numProd) && isApproxInt(it.info.denProd));
+        let totalNum = 0;
+        let totalDen = 1;
+
+        if (allInts) {
+          for (const it of items) {
+            const n = Math.round(it.info.numProd);
+            const d = Math.round(it.info.denProd);
+            totalNum = totalNum * d + n * totalDen;
+            totalDen = totalDen * d;
+            const g = gcd(totalNum, totalDen);
+            totalNum /= g;
+            totalDen /= g;
+          }
+        } else {
+          let sum = 0;
+          for (const it of items) {
+            sum += it.info.numProd / it.info.denProd;
+          }
+          totalNum = roundClean(sum);
+          totalDen = 1;
+        }
+
+        if (totalNum === 0) {
+          combined.push(makeZeroTerm());
+        } else {
+          const sign = totalNum < 0 ? -1 : 1;
+          const absN = Math.abs(totalNum);
+          const vFactors = cloneAst(items[0].info.varFactors);
+          const num = [];
+          if (absN !== 1 || vFactors.length === 0) {
+            num.push(makeNum(absN));
+          }
+          num.push(...vFactors);
+          const den = totalDen !== 1 ? [makeNum(totalDen)] : [];
+          combined.push(makeTerm(sign, num, den));
+        }
+      }
+    }
+
+    if (combined.length > 1) {
+      const nonZero = combined.filter(t => !isZeroTerm(t));
+      working = nonZero.length > 0 ? nonZero : [makeZeroTerm()];
+    } else {
+      working = combined;
+    }
+  }
+
+  return { terms: working, changed: anyChanged };
+}
+
+function computeEquation(eq) {
+  const next = cloneAst(eq);
+  const leftRes = computeTermsList(next.left.terms);
+  const rightRes = computeTermsList(next.right.terms);
+
+  if (!leftRes.changed && !rightRes.changed) {
+    // Check for negative under even root or non-positive log argument to give helpful note
+    if (hasEvenNegativeRoot(eq.left.terms) || hasEvenNegativeRoot(eq.right.terms)) {
+      return {
+        changed: false,
+        equation: eq,
+        warning: 'Even root of a negative number has no real solution.'
+      };
+    }
+    if (hasNonPositiveLog(eq.left.terms) || hasNonPositiveLog(eq.right.terms)) {
+      return {
+        changed: false,
+        equation: eq,
+        warning: 'Logarithm of zero or a negative number has no real solution.'
+      };
+    }
+    return { changed: false, equation: eq };
+  }
+
+  next.left.terms = unwrapTrivialGroupsInTerms(leftRes.terms);
+  next.right.terms = unwrapTrivialGroupsInTerms(rightRes.terms);
+
+  return {
+    changed: true,
+    equation: next,
+    actionLabel: `Computed arithmetic → ${formatEquation(next)}`,
+    pedagogicalNote: 'Combined like terms and evaluated available arithmetic.'
+  };
+}
+
+function hasEvenNegativeRoot(terms) {
+  for (const t of terms) {
+    for (const f of t.num) {
+      if (f.type === 'root' && f.index % 2 === 0 && f.radicandTerms.length === 1) {
+        const info = analyzeSimpleTerm(f.radicandTerms[0]);
+        if (info && info.varFactors.length === 0 && info.numProd / info.denProd < 0) {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+function hasNonPositiveLog(terms) {
+  for (const t of terms) {
+    for (const f of t.num) {
+      if (f.type === 'log' && f.argTerms.length === 1) {
+        const info = analyzeSimpleTerm(f.argTerms[0]);
+        if (info && info.varFactors.length === 0 && info.numProd / info.denProd <= 0) {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+function canCompute(eq) {
+  return computeEquation(eq).changed;
+}
+
+// ============================================================================
+// EXPAND / DISTRIBUTE BRACKETS ("Expand" button)
+// ============================================================================
+
+function canExpandTerm(term) {
+  if (!term || !term.num) return false;
+  const groupIdx = term.num.findIndex(f => f.type === 'group');
+  if (groupIdx === -1) return false;
+  return term.num.length > 1 || term.den.length > 0 || term.sign < 0;
+}
+
+function expandSingleTermToList(term) {
+  if (!canExpandTerm(term)) return [term];
+  const groupIdx = term.num.findIndex(f => f.type === 'group');
+  const group = term.num[groupIdx];
+  const outerNum = term.num.filter((_, idx) => idx !== groupIdx);
+  const outerDen = term.den;
+  const out = [];
+
+  for (const inner of group.terms) {
+    const newSign = term.sign * inner.sign;
+    const newNum = [...cloneAst(outerNum), ...cloneAst(inner.num)];
+    const newDen = [...cloneAst(outerDen), ...cloneAst(inner.den)];
+    const expandedTerm = simplifySingleTermArithmetic(makeTerm(newSign, newNum, newDen)).term;
+    out.push(expandedTerm);
+  }
+  return out;
+}
+
+function expandTerm(eq, sideKey, termIndex) {
+  const next = cloneAst(eq);
+  const side = next[sideKey];
+  if (!side || termIndex < 0 || termIndex >= side.terms.length) {
+    return { changed: false, equation: eq };
+  }
+  const target = side.terms[termIndex];
+  if (!canExpandTerm(target)) {
+    return { changed: false, equation: eq };
+  }
+
+  const targetLabel = formatTerm(target, true);
+  const expanded = expandSingleTermToList(target);
+  side.terms.splice(termIndex, 1, ...expanded);
+  ensureSideNormalized(side);
+
+  return {
+    changed: true,
+    equation: next,
+    actionLabel: `Expanded ${targetLabel} → ${formatTerms(expanded)}`,
+    pedagogicalNote: `Applied the distributive property only to ${targetLabel}.`
+  };
+}
+
+function expandTermsList(terms) {
+  let changed = false;
+  const out = [];
+
+  for (const term of terms) {
+    if (!canExpandTerm(term)) {
+      out.push(term);
+      continue;
+    }
+    changed = true;
+    out.push(...expandSingleTermToList(term));
+  }
+
+  return { terms: out, changed };
+}
+
+function expandEquation(eq) {
+  const next = cloneAst(eq);
+  const l = expandTermsList(next.left.terms);
+  const r = expandTermsList(next.right.terms);
+  if (!l.changed && !r.changed) {
+    return { changed: false, equation: eq };
+  }
+  next.left.terms = l.terms;
+  next.right.terms = r.terms;
+  return {
+    changed: true,
+    equation: next,
+    actionLabel: `Expanded brackets → ${formatEquation(next)}`,
+    pedagogicalNote: 'Applied the distributive property: multiplied each term inside the brackets.'
+  };
+}
+
+function canExpand(eq) {
+  return expandEquation(eq).changed;
+}
+
+// ============================================================================
+// BOTH-SIDES OPERATIONS ("Both Sides Mode")
+// ============================================================================
+
+function parseSingleFactorInput(rawText) {
+  const txt = String(rawText || '').trim();
+  if (!txt) return null;
+  const side = parseSide(txt);
+  if (side.terms.length === 1) {
+    const t = side.terms[0];
+    if (t.den.length === 0 && t.num.length === 1 && !t.pm) {
+      if (t.sign > 0) return cloneAst(t.num[0]);
+      if (t.num[0].type === 'number') return makeNum(-t.num[0].value);
+    }
+  }
+  return makeGroup(cloneAst(side.terms));
+}
+
+function wrapSideAsBase(terms) {
+  if (
+    terms.length === 1 &&
+    terms[0].den.length === 0 &&
+    terms[0].num.length === 1 &&
+    terms[0].sign > 0 &&
+    !terms[0].pm
+  ) {
+    return cloneAst(terms[0].num[0]);
+  }
+  return makeGroup(cloneAst(terms));
+}
+
+function wrapSideAsExponent(terms) {
+  if (
+    terms.length === 1 &&
+    terms[0].den.length === 0 &&
+    terms[0].num.length === 1 &&
+    !terms[0].pm
+  ) {
+    if (terms[0].sign > 0) return cloneAst(terms[0].num[0]);
+    if (terms[0].num[0].type === 'number') return makeNum(-terms[0].num[0].value);
+  }
+  return makeGroup(cloneAst(terms));
+}
+
+function applyBothSidesOperation(eq, op, rawValue) {
+  const next = cloneAst(eq);
+
+  if (op === 'add' || op === 'sub') {
+    let parsed;
+    try {
+      parsed = parseSide(String(rawValue || '').trim());
+    } catch (err) {
+      return { valid: false, reason: err.message || 'Enter a valid number or term (e.g. 1, 2x).' };
+    }
+    const opTerms = parsed.terms.map(t => {
+      const c = cloneAst(t);
+      if (op === 'sub') c.sign = c.sign > 0 ? -1 : 1;
+      return c;
+    });
+    if (opTerms.every(isZeroTerm)) {
+      return { valid: false, reason: 'Adding or subtracting 0 leaves both sides unchanged.' };
+    }
+    next.left.terms.push(...cloneAst(opTerms));
+    next.right.terms.push(...cloneAst(opTerms));
+
+    const exprLabel = formatTerms(parsed.terms);
+    const verb = op === 'add' ? 'Added' : 'Subtracted';
+    const prep = op === 'add' ? 'to' : 'from';
+    const sym = op === 'add' ? `+ ${exprLabel}` : `- ${exprLabel}`;
+    return {
+      valid: true,
+      equation: next,
+      actionLabel: `${sym} on both sides → ${formatEquation(next)}`,
+      pedagogicalNote: `${verb} ${exprLabel} ${prep} both sides to keep the equation balanced.`
+    };
+  }
+
+  if (op === 'mul' || op === 'div') {
+    let factor;
+    try {
+      factor = parseSingleFactorInput(rawValue);
+    } catch (err) {
+      return { valid: false, reason: err.message || 'Enter a valid number or expression (e.g. 2, 4, x).' };
+    }
+    if (!factor) {
+      return { valid: false, reason: 'Please enter a number or expression to multiply/divide by.' };
+    }
+    if (factor.type === 'number' && factor.value === 0) {
+      return {
+        valid: false,
+        reason: op === 'div'
+          ? 'Cannot divide both sides by 0.'
+          : 'Multiplying both sides by 0 turns the equation into 0 = 0 and loses the solution.'
+      };
+    }
+
+    for (const sideKey of ['left', 'right']) {
+      const side = next[sideKey];
+      if (side.terms.length === 1) {
+        if (op === 'mul') side.terms[0].num.push(cloneAst(factor));
+        else side.terms[0].den.push(cloneAst(factor));
+      } else if (op === 'mul') {
+        side.terms = [
+          makeTerm(1, [cloneAst(factor), makeGroup(side.terms)], [])
+        ];
+      } else {
+        side.terms = [
+          makeTerm(1, [makeGroup(side.terms)], [cloneAst(factor)])
+        ];
+      }
+      ensureSideNormalized(side);
+    }
+
+    const fLabel = formatFactor(factor, op === 'div');
+    return {
+      valid: true,
+      equation: next,
+      actionLabel: `${op === 'mul' ? '×' : '÷'} ${fLabel} on both sides → ${formatEquation(next)}`,
+      pedagogicalNote: `${op === 'mul' ? 'Multiplied' : 'Divided'} both sides by ${fLabel}.`
+    };
+  }
+
+  if (op === 'pow') {
+    const n = Number(String(rawValue || '').trim());
+    if (!isApproxInt(n) || n < 2) {
+      return { valid: false, reason: 'Enter an integer power ≥ 2 (e.g. 2 or 3).' };
+    }
+    const expInt = Math.round(n);
+    for (const sideKey of ['left', 'right']) {
+      const side = next[sideKey];
+      const base = wrapSideAsBase(side.terms);
+      side.terms = [makeTerm(1, [makePower(base, makeNum(expInt))], [])];
+      ensureSideNormalized(side);
+    }
+    return {
+      valid: true,
+      equation: next,
+      actionLabel: `Raised both sides to ^${expInt} → ${formatEquation(next)}`,
+      pedagogicalNote: `Raised both sides to the power of ${expInt} to keep the equation balanced.`
+    };
+  }
+
+  if (op === 'sqrt' || op === 'cbrt') {
+    const idx = op === 'sqrt' ? 2 : 3;
+    for (const sideKey of ['left', 'right']) {
+      const side = next[sideKey];
+      const isEven = idx % 2 === 0;
+      const usePm = isEven && sideKey === 'right' && !isZeroSide(side);
+      const rootFactor = makeRoot(idx, cloneAst(side.terms));
+      side.terms = [makeTerm(1, [rootFactor], [], usePm)];
+      ensureSideNormalized(side);
+    }
+    const sym = idx === 2 ? '±√' : '∛';
+    return {
+      valid: true,
+      equation: next,
+      actionLabel: `Took ${sym} of both sides → ${formatEquation(next)}`,
+      pedagogicalNote: idx === 2
+        ? 'Took the square root of both sides (remembering ± on the right-hand side!).'
+        : 'Took the cube root of both sides.'
+    };
+  }
+
+  if (op === 'log' || op === 'exp') {
+    let baseFactor;
+    const raw = String(rawValue || '').trim() || '2';
+    try {
+      baseFactor = parseSingleFactorInput(raw);
+    } catch (err) {
+      return { valid: false, reason: err.message || 'Enter a valid base (e.g. 2, 10, e).' };
+    }
+    if (!baseFactor) {
+      return { valid: false, reason: 'Please enter a valid positive base (e.g. 2, 10, e).' };
+    }
+    let baseVal = null;
+    if (baseFactor.type === 'number') baseVal = baseFactor.value;
+    else if (baseFactor.type === 'const' && baseFactor.name === 'e') baseVal = Math.E;
+    else if (baseFactor.type === 'group') baseVal = evaluateFactor(baseFactor, '__none__', 0);
+
+    if (baseVal === null || !(baseVal > 0) || baseVal === 1) {
+      return { valid: false, reason: 'Base must be a positive number not equal to 1 (or e).' };
+    }
+
+    const isNatural = baseFactor.type === 'const' && baseFactor.name === 'e';
+    const bLabel = formatFactor(baseFactor, false);
+
+    if (op === 'log') {
+      for (const sideKey of ['left', 'right']) {
+        const side = next[sideKey];
+        const logF = makeLog(cloneAst(baseFactor), cloneAst(side.terms));
+        side.terms = [makeTerm(1, [logF], [])];
+        ensureSideNormalized(side);
+      }
+      const logName = isNatural ? 'ln' : `log${toSubscript(bLabel)}`;
+      return {
+        valid: true,
+        equation: next,
+        actionLabel: `Took ${logName} of both sides → ${formatEquation(next)}`,
+        pedagogicalNote: `Applied ${logName} to both sides of the equation.`
+      };
+    } else {
+      for (const sideKey of ['left', 'right']) {
+        const side = next[sideKey];
+        const expNode = wrapSideAsExponent(side.terms);
+        side.terms = [makeTerm(1, [makePower(cloneAst(baseFactor), expNode)], [])];
+        ensureSideNormalized(side);
+      }
+      return {
+        valid: true,
+        equation: next,
+        actionLabel: `Raised ${bLabel}^(both sides) → ${formatEquation(next)}`,
+        pedagogicalNote: `Exponentiated both sides using base ${bLabel}.`
+      };
+    }
+  }
+
+  return { valid: false, reason: 'Unknown operation.' };
+}
+
+// ============================================================================
+// SOLVED CHECK & VERIFICATION
+// ============================================================================
+
+function factorHasVar(f) {
+  if (f.type === 'var') return true;
+  if (f.type === 'number' || f.type === 'const') return false;
+  if (f.type === 'group') return f.terms.some(termHasVar);
+  if (f.type === 'power') return factorHasVar(f.base) || factorHasVar(f.exp);
+  if (f.type === 'root') return f.radicandTerms.some(termHasVar);
+  if (f.type === 'log') return factorHasVar(f.base) || f.argTerms.some(termHasVar);
+  return false;
+}
+
+function termHasVar(t) {
+  return t.num.some(factorHasVar) || t.den.some(factorHasVar);
+}
+
+function getConstantValue(side) {
+  if (side.terms.length !== 1) return null;
+  const t = side.terms[0];
+  if (termHasVar(t)) return null;
+
+  if (t.pm) {
+    const stripped = { ...t, pm: false, sign: 1 };
+    const val = evaluateTerms([stripped], '__none__', 0);
+    if (val !== null && Number.isFinite(val)) {
+      const info = analyzeSimpleTerm(stripped);
+      return {
+        pm: true,
+        num: info ? info.numProd : undefined,
+        den: info ? info.denProd : undefined,
+        decimal: roundClean(val),
+        formatted: `±${formatTerm(stripped, true)}`,
+        isIrrational: !info
+      };
+    }
+    return null;
+  }
+
+  const info = analyzeSimpleTerm(t);
+  if (info && info.varFactors.length === 0) {
+    return {
+      pm: false,
+      num: info.numProd,
+      den: info.denProd,
+      decimal: roundClean(info.numProd / info.denProd),
+      formatted: formatTerm(t, true)
+    };
+  }
+
+  const val = evaluateTerms([t], '__none__', 0);
+  if (val !== null && Number.isFinite(val)) {
+    return {
+      pm: false,
+      decimal: roundClean(val),
+      formatted: formatTerm(t, true),
+      isIrrational: true
+    };
+  }
+  return null;
+}
+
+function getSingleVar(side) {
+  if (side.terms.length !== 1) return null;
+  const t = side.terms[0];
+  if (t.sign === 1 && !t.pm && t.den.length === 0 && t.num.length === 1 && t.num[0].type === 'var') {
+    return t.num[0].name;
+  }
+  return null;
+}
+
+function detectSolved(eq) {
+  const leftVar = getSingleVar(eq.left);
+  const rightConst = getConstantValue(eq.right);
+  if (leftVar && rightConst) {
+    return { solved: true, variable: leftVar, value: rightConst };
+  }
+  const rightVar = getSingleVar(eq.right);
+  const leftConst = getConstantValue(eq.left);
+  if (rightVar && leftConst) {
+    return { solved: true, variable: rightVar, value: leftConst };
+  }
+  return { solved: false };
+}
+
+function evaluateFactor(f, varName, varVal) {
+  if (f.type === 'number') return f.value;
+  if (f.type === 'const') return f.name === 'e' ? Math.E : null;
+  if (f.type === 'var') return f.name === varName ? varVal : null;
+  if (f.type === 'group') return evaluateTerms(f.terms, varName, varVal);
+  if (f.type === 'power') {
+    const b = evaluateFactor(f.base, varName, varVal);
+    const e = evaluateFactor(f.exp, varName, varVal);
+    if (b === null || e === null) return null;
+    return Math.pow(b, e);
+  }
+  if (f.type === 'root') {
+    const inner = evaluateTerms(f.radicandTerms, varName, varVal);
+    if (inner === null) return null;
+    if (inner < 0 && f.index % 2 === 0) return NaN;
+    return inner < 0 ? -Math.pow(-inner, 1 / f.index) : Math.pow(inner, 1 / f.index);
+  }
+  if (f.type === 'log') {
+    const b = evaluateFactor(f.base, varName, varVal);
+    const inner = evaluateTerms(f.argTerms, varName, varVal);
+    if (b === null || inner === null || !(b > 0) || b === 1 || !(inner > 0)) return NaN;
+    return Math.log(inner) / Math.log(b);
+  }
+  return null;
+}
+
+function evaluateTerms(terms, varName, varVal) {
+  let sum = 0;
+  for (const t of terms) {
+    let nProd = t.sign;
+    for (const f of t.num) {
+      const v = evaluateFactor(f, varName, varVal);
+      if (v === null || Number.isNaN(v)) return null;
+      nProd *= v;
+    }
+    let dProd = 1;
+    for (const f of t.den) {
+      const v = evaluateFactor(f, varName, varVal);
+      if (v === null || Number.isNaN(v)) return null;
+      dProd *= v;
+    }
+    if (dProd === 0) return null;
+    sum += nProd / dProd;
+  }
+  return sum;
+}
+
+function substituteFactor(f, varName, valStr) {
+  if (f.type === 'var' && f.name === varName) return `(${valStr})`;
+  if (f.type === 'const') return f.name;
+  if (f.type === 'group') return `(${substituteFormatTerms(f.terms, varName, valStr)})`;
+  if (f.type === 'power') {
+    return `${substituteFactor(f.base, varName, valStr)}^${substituteFactor(f.exp, varName, valStr)}`;
+  }
+  if (f.type === 'root') {
+    const g = f.index === 3 ? '∛' : '√';
+    return `${g}(${substituteFormatTerms(f.radicandTerms, varName, valStr)})`;
+  }
+  if (f.type === 'log') {
+    const inner = substituteFormatTerms(f.argTerms, varName, valStr);
+    if (f.base.type === 'const' && f.base.name === 'e') return `ln(${inner})`;
+    return `log${toSubscript(formatFactor(f.base, false))}(${inner})`;
+  }
+  return String(f.value);
+}
+
+function substituteFormatTerms(terms, varName, valStr) {
+  return terms.map((t, idx) => {
+    const prefix = t.sign < 0 ? (idx === 0 ? '-' : ' - ') : (idx === 0 ? '' : ' + ');
+    const numParts = t.num.map(f => substituteFactor(f, varName, valStr));
+    let numStr = '';
+    for (let i = 0; i < numParts.length; i++) {
+      if (i > 0 && t.num[i - 1].type === 'number' && (t.num[i].type === 'number' || t.num[i].type === 'root')) {
+        numStr += ' × ';
+      }
+      numStr += numParts[i];
+    }
+    if (t.den.length === 0) return `${prefix}${numStr}`;
+    const denParts = t.den.map(f => substituteFactor(f, varName, valStr));
+    return `${prefix}${numStr} / ${denParts.join(' × ')}`;
+  }).join('');
+}
+
+function verifySolution(initialEq, varName, valueObj) {
+  const candidates = valueObj.pm
+    ? [
+        { val: valueObj.decimal, label: valueObj.formatted.replace(/^±/, '') },
+        { val: -valueObj.decimal, label: `-${valueObj.formatted.replace(/^±/, '')}` }
+      ]
+    : [{ val: valueObj.decimal, label: valueObj.formatted }];
+
+  const checks = [];
+  for (const c of candidates) {
+    const lhsVal = evaluateTerms(initialEq.left.terms, varName, c.val);
+    const rhsVal = evaluateTerms(initialEq.right.terms, varName, c.val);
+    if (lhsVal === null || rhsVal === null) {
+      return { verified: false, message: 'Could not evaluate multi-variable equation automatically.' };
+    }
+    const match = Math.abs(lhsVal - rhsVal) < 1e-6;
+    checks.push({
+      label: c.label,
+      verified: match,
+      substitution: `${substituteFormatTerms(initialEq.left.terms, varName, c.label)} = ${substituteFormatTerms(initialEq.right.terms, varName, c.label)}`,
+      evaluated: `${roundClean(lhsVal)} = ${roundClean(rhsVal)}`
+    });
+  }
+
+  return {
+    verified: checks.every(c => c.verified),
+    substitution: checks.map(c => c.substitution).join('   |   '),
+    evaluated: checks.map(c => c.evaluated).join('   |   '),
+    checks
+  };
+}
+
+const api = {
+  uid,
+  resetUid,
+  cloneAst,
+  gcd,
+  isApproxInt,
+  roundClean,
+  makeNum,
+  makeVar,
+  makeConst,
+  makeGroup,
+  makePower,
+  makeRoot,
+  makeLog,
+  makeTerm,
+  makeZeroTerm,
+  isZeroTerm,
+  isZeroSide,
+  tokenize,
+  parseSide,
+  parseEquation,
+  formatFactor,
+  formatTerm,
+  formatTerms,
+  formatEquation,
+  moveTerm,
+  moveTermDivide,
+  moveFactor,
+  moveExponent,
+  movePowerBase,
+  moveRoot,
+  moveLog,
+  moveNegativeOneSign,
+  computeEquation,
+  canCompute,
+  canExpandTerm,
+  expandTerm,
+  expandEquation,
+  canExpand,
+  applyBothSidesOperation,
+  detectSolved,
+  verifySolution
+};
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = api;
+}
+root.MathEngine = api;
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+  </script>
+  <script>
+(function () {
+  'use strict';
+
+  const ME = window.MathEngine;
+
+  // App State
+  const state = {
+    history: [],        // Array<{ equation, label, note }>
+    historyIndex: 0,
+    displayMode: 'fraction', // 'fraction' | 'inline'
+    solvingMode: 'move', // 'move' | 'both'
+    bothOp: 'add',
+    bothExtraOpen: false,
+    pinEqualsCenter: false,
+    drag: null
+  };
+
+  // DOM References
+  const el = {
+    form: document.getElementById('equation-form'),
+    input: document.getElementById('equation-input'),
+    inputError: document.getElementById('input-error'),
+    stage: document.getElementById('equation-stage'),
+    sideLeft: document.getElementById('side-left'),
+    sideRight: document.getElementById('side-right'),
+    equalsDivider: document.getElementById('equals-divider'),
+    undoBtn: document.getElementById('undo-btn'),
+    redoBtn: document.getElementById('redo-btn'),
+    resetBtn: document.getElementById('reset-btn'),
+    computeBtn: document.getElementById('compute-btn'),
+    solvingModeMove: document.getElementById('solving-mode-move'),
+    solvingModeBoth: document.getElementById('solving-mode-both'),
+    bothSidesBar: document.getElementById('both-sides-bar'),
+    bothOpExtra: document.getElementById('both-op-extra'),
+    bothMoreBtn: document.getElementById('both-more-btn'),
+    bothOperandWrap: document.getElementById('both-operand-wrap'),
+    bothOperandInput: document.getElementById('both-operand-input'),
+    bothApplyBtn: document.getElementById('both-apply-btn'),
+    feedbackBar: document.getElementById('feedback-bar'),
+    feedbackText: document.getElementById('feedback-text'),
+    solvedBanner: document.getElementById('solved-banner'),
+    solvedSummary: document.getElementById('solved-summary'),
+    verifyBtn: document.getElementById('verify-btn'),
+    verifyBox: document.getElementById('verify-box'),
+    modeFraction: document.getElementById('mode-fraction'),
+    modeInline: document.getElementById('mode-inline'),
+    equalAlignBtn: document.getElementById('equal-align-btn'),
+    presetsToggleBtn: document.getElementById('presets-toggle-btn'),
+    presetsBar: document.getElementById('presets-bar'),
+    ghost: document.getElementById('drag-ghost'),
+    ghostContent: document.getElementById('drag-ghost-content'),
+    ghostBadge: document.getElementById('drag-ghost-badge')
+  };
+
+  let dropIndicatorEl = null;
+  let underDropZoneEl = null;
+
+  function currentEntry() {
+    return state.history[state.historyIndex];
+  }
+
+  function currentEquation() {
+    return currentEntry().equation;
+  }
+
+  function setFeedback(message, type = 'info') {
+    el.feedbackBar.classList.remove('is-warning', 'is-action');
+    if (type === 'warning') {
+      el.feedbackBar.classList.add('is-warning');
+    } else if (type === 'action') {
+      el.feedbackBar.classList.add('is-action');
+    }
+    el.feedbackText.innerHTML = message;
+  }
+
+  function pushStep(equation, label, note) {
+    state.history = state.history.slice(0, state.historyIndex + 1);
+    state.history.push({ equation, label, note });
+    state.historyIndex = state.history.length - 1;
+    el.verifyBox.classList.add('hidden');
+    renderAll();
+  }
+
+  function loadEquationFromText(rawText) {
+    el.inputError.classList.add('hidden');
+    try {
+      const eq = ME.parseEquation(rawText);
+      state.history = [{
+        equation: eq,
+        label: 'Initial equation',
+        note: state.solvingMode === 'both'
+          ? 'Apply an operation to both sides.'
+          : 'Drag any block across the <strong>=</strong> sign to move it to the other side.'
+      }];
+      state.historyIndex = 0;
+      el.verifyBox.classList.add('hidden');
+      updateActivePreset(rawText);
+      renderAll();
+      setFeedback(
+        state.solvingMode === 'both'
+          ? 'Apply an operation below to <strong>both sides</strong>.'
+          : 'Equation loaded! Drag blocks across <strong>=</strong> or reorder them on the same side.',
+        'info'
+      );
+    } catch (err) {
+      el.inputError.textContent = err.message || 'Could not parse equation.';
+      el.inputError.classList.remove('hidden');
+    }
+  }
+
+  function updateActivePreset(rawText) {
+    const normalize = (str) => str.replace(/\s+/g, '').replace(/−/g, '-').replace(/²/g, '^2').replace(/³/g, '^3');
+    const norm = normalize(rawText);
+    document.querySelectorAll('.preset-chip').forEach(btn => {
+      btn.classList.toggle('active', normalize(btn.dataset.eq) === norm);
+    });
+  }
+
+  // ==========================================================================
+  // RENDERING BLOCKS
+  // ==========================================================================
+
+  function createBlockEl(text, variantClass, dragMeta, tooltip) {
+    const div = document.createElement('div');
+    div.className = `block ${variantClass}`;
+    div.textContent = text;
+    if (tooltip) div.title = tooltip;
+    if (dragMeta) {
+      div.dataset.draggable = '1';
+      div._dragMeta = dragMeta;
+    }
+    return div;
+  }
+
+  function renderGroupFactor(group, isNumeratorOfFraction) {
+    // If inside a stacked fraction numerator, fraction bar already groups terms visually
+    if (isNumeratorOfFraction) {
+      const wrap = document.createElement('div');
+      wrap.className = 'fraction-num';
+      group.terms.forEach((t, idx) => {
+        wrap.appendChild(renderStaticTerm(t, idx === 0));
+      });
+      return wrap;
+    }
+
+    const box = document.createElement('div');
+    box.className = 'group-box';
+    const open = document.createElement('span');
+    open.className = 'paren-glyph';
+    open.textContent = '(';
+    box.appendChild(open);
+
+    group.terms.forEach((t, idx) => {
+      box.appendChild(renderStaticTerm(t, idx === 0));
+    });
+
+    const close = document.createElement('span');
+    close.className = 'paren-glyph';
+    close.textContent = ')';
+    box.appendChild(close);
+    return box;
+  }
+
+  function renderStaticFactor(f, dragMeta = null, tooltip = null) {
+    if (f.type === 'group') return renderGroupFactor(f, false);
+    if (f.type === 'power') return renderPowerFactor(f, null, -1, null, -1, false);
+    if (f.type === 'root') return renderRootFactor(f, null, -1, null, -1, false);
+    if (f.type === 'log') return renderLogFactor(f, null, -1, null, -1, false);
+    let cls = 'is-number';
+    if (f.type === 'var') cls = 'is-var';
+    else if (f.type === 'const') cls = 'is-const';
+    else if (f.value < 0) cls = 'is-negative';
+    return createBlockEl(String(f.type === 'number' ? f.value : f.name), cls, dragMeta, tooltip);
+  }
+
+  function renderStaticTerm(term, isFirst) {
+    // Renders a non-root term (e.g. inside brackets or fraction numerator) as clean blocks
+    const wrap = document.createElement('div');
+    wrap.className = 'term-card-body';
+
+    const isSingleSimple =
+      term.den.length === 0 &&
+      term.num.length === 1 &&
+      (term.num[0].type === 'number' || term.num[0].type === 'var' || term.num[0].type === 'const');
+    if (isSingleSimple) {
+      const f = term.num[0];
+      let label = f.type === 'number' ? String(f.value) : f.name;
+      let cls = f.type === 'var' ? 'is-var' : (f.type === 'const' ? 'is-const' : (f.value === 0 ? 'is-zero' : 'is-number'));
+      if (term.pm) {
+        label = `±${label}`;
+        cls = 'is-pm';
+      } else if (term.sign < 0) {
+        label = `-${label}`;
+        cls = 'is-negative';
+      } else if (!isFirst) {
+        label = `+${label}`;
+      }
+      wrap.appendChild(createBlockEl(label, cls, null));
+      return wrap;
+    }
+
+    if (term.pm || term.sign < 0 || !isFirst) {
+      const signEl = document.createElement('span');
+      const sCls = term.pm ? 'is-pm' : (term.sign < 0 ? 'is-minus' : 'is-plus');
+      signEl.className = `term-sign-prefix ${sCls}`;
+      signEl.textContent = term.pm ? '±' : (term.sign < 0 ? '−' : '+');
+      wrap.appendChild(signEl);
+    }
+
+    term.num.forEach((f, idx) => {
+      if (idx > 0 && needsMulSymbol(term.num[idx - 1], f)) {
+        const dot = document.createElement('span');
+        dot.className = 'mul-dot';
+        dot.textContent = '×';
+        wrap.appendChild(dot);
+      }
+      wrap.appendChild(renderStaticFactor(f));
+    });
+
+    if (term.den.length > 0) {
+      const divSym = document.createElement('span');
+      divSym.className = 'div-symbol';
+      divSym.textContent = '÷';
+      wrap.appendChild(divSym);
+      term.den.forEach((f, idx) => {
+        if (idx > 0) {
+          const dot = document.createElement('span');
+          dot.className = 'mul-dot';
+          dot.textContent = '×';
+          wrap.appendChild(dot);
+        }
+        wrap.appendChild(renderStaticFactor(f));
+      });
+    }
+
+    return wrap;
+  }
+
+  function needsMulSymbol(prev, curr) {
+    return (
+      (prev.type === 'number' && (curr.type === 'number' || curr.type === 'root' || curr.type === 'log')) ||
+      (prev.type === 'var' && curr.type === 'number') ||
+      (prev.type === 'const' && curr.type === 'number') ||
+      (prev.type === 'group' && curr.type === 'number') ||
+      (prev.type === 'power' && curr.type === 'number') ||
+      (prev.type === 'root' && curr.type === 'number') ||
+      (prev.type === 'log' && curr.type === 'number')
+    );
+  }
+
+  function renderPowerFactor(f, sideKey, termIndex, location, factorIndex, isDraggableRoot) {
+    const wrap = document.createElement('div');
+    wrap.className = 'power-wrap';
+
+    const baseLabel = ME.formatFactor(f.base, false);
+    const canDragBase = isDraggableRoot && location === 'num' && (f.base.type === 'number' || f.base.type === 'const' || f.base.type === 'group');
+    const baseDrag = canDragBase
+      ? {
+          type: 'power-base',
+          side: sideKey,
+          termIndex,
+          factorIndex,
+          baseFactor: f.base,
+          displayText: baseLabel
+        }
+      : null;
+    const baseHint = (baseDrag && state.solvingMode === 'move')
+      ? `Drag base ${baseLabel} across = to turn into ${f.base.type === 'const' ? 'ln' : 'log'}`
+      : null;
+
+    wrap.appendChild(renderStaticFactor(f.base, baseDrag, baseHint));
+
+    const expLabel = ME.formatFactor(f.exp, false);
+    const expDrag = isDraggableRoot && location === 'num'
+      ? {
+          type: 'exponent',
+          side: sideKey,
+          termIndex,
+          factorIndex,
+          expFactor: f.exp,
+          displayText: `^${expLabel}`
+        }
+      : null;
+
+    const expHint = (expDrag && state.solvingMode === 'move')
+      ? `Drag exponent ^${expLabel} across = to take the root`
+      : null;
+
+    const expEl = createBlockEl(expLabel, 'power-exp', expDrag, expHint);
+    wrap.appendChild(expEl);
+    return wrap;
+  }
+
+  function renderLogFactor(f, sideKey, termIndex, location, factorIndex, isDraggableRoot) {
+    const wrap = document.createElement('div');
+    wrap.className = 'log-wrap';
+
+    const isNatural = f.base.type === 'const' && f.base.name === 'e';
+    const bLabel = ME.formatFactor(f.base, false);
+    const prefixEl = document.createElement('div');
+    prefixEl.className = 'log-prefix';
+    if (isNatural) {
+      prefixEl.textContent = 'ln';
+    } else {
+      prefixEl.innerHTML = `log<sub>${bLabel}</sub>`;
+    }
+
+    if (isDraggableRoot && location === 'num') {
+      if (state.solvingMode === 'move') {
+        prefixEl.title = `Drag ${isNatural ? 'ln' : 'log_' + bLabel} across = to raise ${bLabel} to the other side`;
+      }
+      prefixEl.dataset.draggable = '1';
+      prefixEl._dragMeta = {
+        type: 'log',
+        side: sideKey,
+        termIndex,
+        factorIndex,
+        baseFactor: f.base,
+        displayText: isNatural ? 'ln' : `log_${bLabel}`
+      };
+    }
+
+    const bodyEl = document.createElement('div');
+    bodyEl.className = 'log-body';
+    f.argTerms.forEach((at, idx) => {
+      bodyEl.appendChild(renderStaticTerm(at, idx === 0));
+    });
+
+    wrap.appendChild(prefixEl);
+    wrap.appendChild(bodyEl);
+    return wrap;
+  }
+
+  function renderRootFactor(f, sideKey, termIndex, location, factorIndex, isDraggableRoot) {
+    const wrap = document.createElement('div');
+    wrap.className = 'root-wrap';
+
+    const glyph = f.index === 3 ? '∛' : (f.index === 2 ? '√' : `${f.index}√`);
+    const prefixEl = document.createElement('div');
+    prefixEl.className = 'root-prefix';
+    prefixEl.textContent = glyph;
+
+    if (isDraggableRoot && location === 'num') {
+      if (state.solvingMode === 'move') {
+        prefixEl.title = `Drag ${glyph} across = to raise to power ^${f.index}`;
+      }
+      prefixEl.dataset.draggable = '1';
+      prefixEl._dragMeta = {
+        type: 'root',
+        side: sideKey,
+        termIndex,
+        factorIndex,
+        index: f.index,
+        displayText: glyph
+      };
+    }
+
+    const bodyEl = document.createElement('div');
+    bodyEl.className = 'root-body';
+    f.radicandTerms.forEach((rt, idx) => {
+      bodyEl.appendChild(renderStaticTerm(rt, idx === 0));
+    });
+
+    wrap.appendChild(prefixEl);
+    wrap.appendChild(bodyEl);
+    return wrap;
+  }
+
+  function renderFactorBlock(f, sideKey, termIndex, location, factorIndex, overrideText = null, includeTermSign = false, forceNegStyle = false) {
+    if (f.type === 'group') {
+      const isFracNum = state.displayMode === 'fraction' && location === 'num';
+      return renderGroupFactor(f, isFracNum);
+    }
+    if (f.type === 'power') {
+      return renderPowerFactor(f, sideKey, termIndex, location, factorIndex, true);
+    }
+    if (f.type === 'root') {
+      return renderRootFactor(f, sideKey, termIndex, location, factorIndex, true);
+    }
+    if (f.type === 'log') {
+      return renderLogFactor(f, sideKey, termIndex, location, factorIndex, true);
+    }
+    const rawVal = f.type === 'number' ? f.value : f.name;
+    const text = overrideText !== null ? overrideText : String(rawVal);
+    let variant = 'is-number';
+    if (f.type === 'var') variant = 'is-var';
+    else if (f.type === 'const') variant = 'is-const';
+    else if (forceNegStyle || (f.type === 'number' && f.value < 0)) variant = 'is-negative';
+    else if (f.type === 'number' && f.value === 0) variant = 'is-zero';
+
+    const actionHint = state.solvingMode === 'move'
+      ? (location === 'num'
+        ? `Drag ${text} across = to divide by ${text}`
+        : `Drag ${text} across = to multiply by ${text}`)
+      : null;
+
+    return createBlockEl(text, variant, {
+      type: 'factor',
+      side: sideKey,
+      termIndex,
+      location,
+      factorIndex,
+      includeTermSign,
+      displayText: text,
+      factor: f
+    }, actionHint);
+  }
+
+  function renderTermNode(term, sideKey, termIndex, totalTerms) {
+    const isFirst = termIndex === 0;
+    const termNode = document.createElement('div');
+    termNode.className = 'term-node';
+    termNode.dataset.termIndex = String(termIndex);
+
+    // Case 1: Single simple factor (number or var) with no denominator (e.g. -1, 3, x, +1, 0, ±3)
+    // Special subcase: if sole term on side is -x (sign -1, num [x]), render [-1][x] card so user can move -1 OR whole -x
+    const isSingleSimple =
+      term.den.length === 0 &&
+      term.num.length === 1 &&
+      (term.num[0].type === 'number' || term.num[0].type === 'var' || term.num[0].type === 'const');
+    const isSoleNegVar = isSingleSimple && totalTerms === 1 && !term.pm && term.sign < 0 && term.num[0].type === 'var';
+
+    if (isSingleSimple && !isSoleNegVar) {
+      const f = term.num[0];
+      let text = f.type === 'number' ? String(f.value) : f.name;
+      let variant = f.type === 'var' ? 'is-var' : (f.type === 'const' ? 'is-const' : (f.value === 0 ? 'is-zero' : 'is-number'));
+
+      if (term.pm) {
+        text = `±${text}`;
+        variant = 'is-pm';
+      } else if (term.sign < 0) {
+        text = `-${text}`;
+        variant = 'is-negative';
+      } else if (!isFirst) {
+        text = `+${text}`;
+      }
+
+      const blk = createBlockEl(
+        text,
+        `${variant} term-single-block`,
+        {
+          type: 'term',
+          side: sideKey,
+          termIndex,
+          term,
+          displayText: text
+        },
+        state.solvingMode === 'both'
+          ? `Drag ${text} to reorder on this side`
+          : `Drag ${text} across = to flip its sign, or reorder on this side`
+      );
+      termNode.appendChild(blk);
+      return termNode;
+    }
+
+    // Case 2: Multi-factor / fraction / bracket / power / root / sole -x term
+    const mergeLeadingNeg =
+      isFirst &&
+      !term.pm &&
+      term.sign < 0 &&
+      term.num.length > 0 &&
+      term.num[0].type === 'number';
+
+    if (!mergeLeadingNeg && !isSoleNegVar && (term.pm || term.sign < 0 || !isFirst)) {
+      const signEl = document.createElement('span');
+      const sCls = term.pm ? 'is-pm' : (term.sign < 0 ? 'is-minus' : 'is-plus');
+      signEl.className = `term-sign-prefix ${sCls}`;
+      signEl.textContent = term.pm ? '±' : (term.sign < 0 ? '−' : '+');
+      if (state.solvingMode === 'move') {
+        signEl.title = 'Drag entire term across =';
+      }
+      signEl.dataset.draggable = '1';
+      signEl._dragMeta = {
+        type: 'term',
+        side: sideKey,
+        termIndex,
+        term,
+        displayText: ME.formatTerm(term, true)
+      };
+      termNode.appendChild(signEl);
+    }
+
+    const card = document.createElement('div');
+    card.className = 'term-card';
+
+    // Inline vertical grip handle on left of card so all blocks align horizontally
+    const handle = document.createElement('div');
+    handle.className = 'term-card-handle';
+    handle.textContent = '⋮';
+    handle.title = state.solvingMode === 'both'
+      ? `Drag to reorder ${ME.formatTerm(term, true)}`
+      : `Drag entire term ${ME.formatTerm(term, true)} across = (flips + / −)`;
+    handle.dataset.draggable = '1';
+    handle._dragMeta = {
+      type: 'term',
+      side: sideKey,
+      termIndex,
+      term,
+      displayText: ME.formatTerm(term, true)
+    };
+    card.appendChild(handle);
+
+    const buildNumRow = (isFrac) => {
+      const row = document.createElement('div');
+      row.className = isFrac ? 'fraction-num' : 'term-card-body';
+
+      // If sole -x, show draggable [-1] chip
+      if (isSoleNegVar) {
+        row.appendChild(createBlockEl('−1', 'is-negative', {
+          type: 'neg-sign',
+          side: sideKey,
+          termIndex,
+          displayText: '-1'
+        }, 'Drag -1 across = to divide by -1'));
+      }
+
+      term.num.forEach((f, fIdx) => {
+        if (fIdx > 0 && needsMulSymbol(term.num[fIdx - 1], f)) {
+          const dot = document.createElement('span');
+          dot.className = 'mul-dot';
+          dot.textContent = '×';
+          row.appendChild(dot);
+        }
+        if (fIdx === 0 && mergeLeadingNeg) {
+          const negTxt = `-${f.value}`;
+          row.appendChild(renderFactorBlock(f, sideKey, termIndex, 'num', fIdx, negTxt, true, true));
+        } else if (f.type === 'group') {
+          const isSingleGroupNum = isFrac && term.num.length === 1;
+          row.appendChild(renderGroupFactor(f, isSingleGroupNum));
+        } else {
+          row.appendChild(renderFactorBlock(f, sideKey, termIndex, 'num', fIdx));
+        }
+      });
+      return row;
+    };
+
+    if (term.den.length === 0) {
+      card.appendChild(buildNumRow(false));
+    } else if (state.displayMode === 'fraction') {
+      const frac = document.createElement('div');
+      frac.className = 'fraction-box';
+      frac.appendChild(buildNumRow(true));
+
+      const bar = document.createElement('div');
+      bar.className = 'fraction-bar';
+      frac.appendChild(bar);
+
+      const denRow = document.createElement('div');
+      denRow.className = 'fraction-den';
+      term.den.forEach((f, fIdx) => {
+        if (fIdx > 0) {
+          const dot = document.createElement('span');
+          dot.className = 'mul-dot';
+          dot.textContent = '×';
+          denRow.appendChild(dot);
+        }
+        if (f.type === 'group') {
+          denRow.appendChild(renderGroupFactor(f, false));
+        } else {
+          denRow.appendChild(renderFactorBlock(f, sideKey, termIndex, 'den', fIdx));
+        }
+      });
+      frac.appendChild(denRow);
+      card.appendChild(frac);
+    } else {
+      // Inline ÷ mode
+      const body = buildNumRow(false);
+      const divSym = document.createElement('span');
+      divSym.className = 'div-symbol';
+      divSym.textContent = '÷';
+      body.appendChild(divSym);
+
+      if (term.den.length > 1) {
+        const p1 = document.createElement('span');
+        p1.className = 'paren-glyph';
+        p1.textContent = '(';
+        body.appendChild(p1);
+      }
+      term.den.forEach((f, fIdx) => {
+        if (fIdx > 0) {
+          const dot = document.createElement('span');
+          dot.className = 'mul-dot';
+          dot.textContent = '×';
+          body.appendChild(dot);
+        }
+        if (f.type === 'group') {
+          body.appendChild(renderGroupFactor(f, false));
+        } else {
+          body.appendChild(renderFactorBlock(f, sideKey, termIndex, 'den', fIdx));
+        }
+      });
+      if (term.den.length > 1) {
+        const p2 = document.createElement('span');
+        p2.className = 'paren-glyph';
+        p2.textContent = ')';
+        body.appendChild(p2);
+      }
+      card.appendChild(body);
+    }
+
+    termNode.appendChild(card);
+
+    if (ME.canExpandTerm(term)) {
+      termNode.classList.add('has-expand-btn');
+      const expBtn = document.createElement('button');
+      expBtn.type = 'button';
+      expBtn.className = 'term-expand-btn';
+      expBtn.textContent = 'Expand';
+      expBtn.title = `Expand only ${ME.formatTerm(term, true)}`;
+      expBtn.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+      });
+      expBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const res = ME.expandTerm(currentEquation(), sideKey, termIndex);
+        if (!res.changed) return;
+        pushStep(res.equation, res.actionLabel, res.pedagogicalNote);
+        setFeedback(`<strong>${res.actionLabel}</strong> — ${res.pedagogicalNote}`, 'action');
+      });
+      termNode.appendChild(expBtn);
+    }
+
+    return termNode;
+  }
+
+  function renderSide(sideEl, sideData, sideKey) {
+    sideEl.innerHTML = '';
+    const terms = sideData.terms;
+    terms.forEach((term, idx) => {
+      sideEl.appendChild(renderTermNode(term, sideKey, idx, terms.length));
+    });
+  }
+
+  function renderAll() {
+    const eq = currentEquation();
+    renderSide(el.sideLeft, eq.left, 'left');
+    renderSide(el.sideRight, eq.right, 'right');
+
+    // Update toolbar states
+    el.undoBtn.disabled = state.historyIndex <= 0;
+    el.redoBtn.disabled = state.historyIndex >= state.history.length - 1;
+    el.resetBtn.disabled = state.historyIndex === 0;
+
+    const computable = ME.canCompute(eq);
+    el.computeBtn.disabled = !computable;
+    el.computeBtn.classList.toggle('pulse', computable);
+
+    const isBoth = state.solvingMode === 'both';
+    document.body.classList.toggle('mode-both-sides', isBoth);
+    el.solvingModeMove.classList.toggle('active', !isBoth);
+    el.solvingModeBoth.classList.toggle('active', isBoth);
+    el.bothSidesBar.classList.toggle('hidden', !isBoth);
+
+    if (state.solvingMode === 'both') {
+      el.bothOpExtra.classList.toggle('hidden', !state.bothExtraOpen);
+      el.bothMoreBtn.classList.toggle('active', state.bothExtraOpen);
+      el.bothMoreBtn.setAttribute('aria-expanded', String(state.bothExtraOpen));
+    }
+
+    el.stage.classList.toggle('pin-equals-center', state.pinEqualsCenter);
+    el.equalAlignBtn.classList.toggle('active', state.pinEqualsCenter);
+
+    // Solved detection (only show once uncomputed arithmetic like 4/2 has been computed)
+    const solved = ME.detectSolved(eq);
+    if (solved.solved && !computable) {
+      const decNote = (!ME.isApproxInt(solved.value.decimal) && (solved.value.formatted.includes('/') || solved.value.isIrrational))
+        ? `  (≈ ${Math.round(solved.value.decimal * 10000) / 10000})`
+        : '';
+      el.solvedSummary.textContent = `${solved.variable} = ${solved.value.formatted}${decNote}`;
+      el.solvedBanner.classList.remove('hidden');
+    } else {
+      el.solvedBanner.classList.add('hidden');
+      el.verifyBox.classList.add('hidden');
+    }
+  }
+
+  // ==========================================================================
+  // POINTER DRAG & DROP
+  // ==========================================================================
+
+  function ensureDropIndicator() {
+    if (!dropIndicatorEl) {
+      dropIndicatorEl = document.createElement('div');
+      dropIndicatorEl.className = 'drop-indicator';
+    }
+    return dropIndicatorEl;
+  }
+
+  function ensureUnderDropZone() {
+    if (!underDropZoneEl) {
+      underDropZoneEl = document.createElement('div');
+      underDropZoneEl.className = 'under-drop-zone';
+    }
+    return underDropZoneEl;
+  }
+
+  function clearDropVisuals() {
+    el.sideLeft.classList.remove('drop-target-valid', 'drop-target-divide', 'drop-target-invalid');
+    el.sideRight.classList.remove('drop-target-valid', 'drop-target-divide', 'drop-target-invalid');
+    if (dropIndicatorEl && dropIndicatorEl.parentNode) {
+      dropIndicatorEl.parentNode.removeChild(dropIndicatorEl);
+    }
+    if (underDropZoneEl && underDropZoneEl.parentNode) {
+      underDropZoneEl.classList.remove('is-active');
+      underDropZoneEl.parentNode.removeChild(underDropZoneEl);
+    }
+  }
+
+  function getSideAtX(clientX) {
+    const eqRect = el.equalsDivider.getBoundingClientRect();
+    const center = eqRect.left + eqRect.width / 2;
+    return clientX < center ? 'left' : 'right';
+  }
+
+  function getDropInsertIndex(sideEl, clientX, clientY) {
+    const children = Array.from(sideEl.children).filter(c => c.classList.contains('term-node'));
+    for (let i = 0; i < children.length; i++) {
+      const r = children[i].getBoundingClientRect();
+      // Handle multi-row wrapping nicely
+      if (clientY < r.top - 10) return i;
+      if (clientY <= r.bottom + 10) {
+        const midX = r.left + r.width / 2;
+        if (clientX < midX) return i;
+      }
+    }
+    return children.length;
+  }
+
+  function insertIndicatorAt(sideEl, index) {
+    const ind = ensureDropIndicator();
+    const children = Array.from(sideEl.children).filter(c => c.classList.contains('term-node'));
+    if (index >= children.length) {
+      sideEl.appendChild(ind);
+    } else {
+      sideEl.insertBefore(ind, children[index]);
+    }
+  }
+
+  function buildGhostBlock(text, variantClass) {
+    const div = document.createElement('div');
+    div.className = `block ${variantClass}`;
+    div.textContent = text;
+    return div;
+  }
+
+  function updateDragPreview(clientX, clientY) {
+    const d = state.drag;
+    if (!d) return;
+
+    el.ghost.style.left = `${clientX}px`;
+    el.ghost.style.top = `${clientY}px`;
+
+    const targetSideKey = getSideAtX(clientX);
+    const targetSideEl = targetSideKey === 'left' ? el.sideLeft : el.sideRight;
+    const eq = currentEquation();
+    const meta = d.meta;
+
+    clearDropVisuals();
+    el.ghostContent.innerHTML = '';
+    el.ghostBadge.className = 'drag-ghost-badge';
+
+    if (meta.type === 'term') {
+      d.targetSide = targetSideKey;
+
+      if (targetSideKey === meta.side) {
+        d.dropMode = 'term';
+        const insertIdx = getDropInsertIndex(targetSideEl, clientX, clientY);
+        insertIndicatorAt(targetSideEl, insertIdx);
+        targetSideEl.classList.add('drop-target-valid');
+        d.insertIndex = insertIdx;
+        el.ghostContent.appendChild(buildGhostBlock(meta.displayText, meta.term.sign < 0 ? 'is-negative' : 'is-number'));
+        el.ghostBadge.textContent = 'Reorder term';
+        return;
+      }
+
+      if (state.solvingMode === 'both') {
+        targetSideEl.classList.add('drop-target-invalid');
+        el.ghostContent.appendChild(buildGhostBlock(meta.displayText, meta.term.sign < 0 ? 'is-negative' : 'is-number'));
+        el.ghostBadge.classList.add('badge-invalid');
+        el.ghostBadge.textContent = 'Both Sides mode: use operation bar below';
+        return;
+      }
+
+      // Opposite side: support dropping inline (flip +/-) OR under the expression (divide by term)
+      const canDivideByTerm = !ME.isZeroTerm(meta.term);
+      const rawTermLabel = ME.formatTerm(meta.term, true);
+      let isUnder = false;
+
+      if (canDivideByTerm) {
+        const uz = ensureUnderDropZone();
+        const divActionText = state.displayMode === 'fraction' ? `over ${rawTermLabel}` : `÷ ${rawTermLabel}`;
+        uz.textContent = `Drop under expression to divide by ${rawTermLabel}`;
+        targetSideEl.appendChild(uz);
+
+        const termChildren = Array.from(targetSideEl.children).filter(c => c.classList.contains('term-node'));
+        const maxBottom = termChildren.reduce((m, c) => Math.max(m, c.getBoundingClientRect().bottom), targetSideEl.getBoundingClientRect().top + 40);
+        const uzRect = uz.getBoundingClientRect();
+        if (clientY >= Math.min(uzRect.top - 4, maxBottom + 8)) {
+          isUnder = true;
+          uz.classList.add('is-active');
+          uz.textContent = `Release to divide both sides by ${rawTermLabel} (${divActionText})`;
+        }
+      }
+
+      if (isUnder) {
+        d.dropMode = 'divide';
+        d.insertIndex = null;
+        targetSideEl.classList.add('drop-target-divide');
+        const divLabel = state.displayMode === 'fraction' ? `over ${rawTermLabel}` : `÷ ${rawTermLabel}`;
+        el.ghostContent.appendChild(buildGhostBlock(divLabel, 'is-number'));
+        el.ghostBadge.classList.add('badge-divide');
+        el.ghostBadge.textContent = `Under expression: ÷ ${rawTermLabel}`;
+      } else {
+        d.dropMode = 'term';
+        const insertIdx = getDropInsertIndex(targetSideEl, clientX, clientY);
+        insertIndicatorAt(targetSideEl, insertIdx);
+        targetSideEl.classList.add('drop-target-valid');
+        d.insertIndex = insertIdx;
+        const flippedSign = -meta.term.sign;
+        const absText = ME.formatTerm({ ...meta.term, sign: 1 }, true);
+        const flippedText = flippedSign > 0 ? `+${absText}` : `-${absText}`;
+        el.ghostContent.appendChild(buildGhostBlock(flippedText, flippedSign > 0 ? 'is-number' : 'is-negative'));
+        el.ghostBadge.classList.add('badge-flip');
+        el.ghostBadge.textContent = `Across = : ${meta.displayText} → ${flippedText}`;
+      }
+      return;
+    }
+
+    // Factor, neg-sign, exponent, or root
+    d.targetSide = targetSideKey;
+    if (targetSideKey === meta.side) {
+      el.ghostContent.appendChild(buildGhostBlock(meta.displayText, meta.factor?.type === 'var' ? 'is-var' : 'is-number'));
+      el.ghostBadge.textContent = 'Drag across = to move to other side';
+      return;
+    }
+
+    const srcTerms = eq[meta.side].terms;
+
+    if (meta.type === 'exponent') {
+      const expVal = meta.expFactor?.type === 'number' ? meta.expFactor.value : NaN;
+      const isolated =
+        srcTerms.length === 1 &&
+        srcTerms[0].den.length === 0 &&
+        srcTerms[0].num.length === 1 &&
+        srcTerms[0].sign > 0 &&
+        ME.isApproxInt(expVal) &&
+        expVal >= 2;
+      if (!isolated) {
+        targetSideEl.classList.add('drop-target-invalid');
+        el.ghostContent.appendChild(buildGhostBlock(meta.displayText, 'is-negative'));
+        el.ghostBadge.classList.add('badge-invalid');
+        el.ghostBadge.textContent = 'Isolate power first!';
+        return;
+      }
+      const n = Math.round(expVal);
+      const rootSym = n === 2 ? '±√' : (n === 3 ? '∛' : `${n}√`);
+      targetSideEl.classList.add('drop-target-valid');
+      el.ghostContent.appendChild(buildGhostBlock(rootSym, 'is-pm'));
+      el.ghostBadge.classList.add('badge-flip');
+      el.ghostBadge.textContent = `Across = : ^${n} → ${rootSym}`;
+      return;
+    }
+
+    if (meta.type === 'root') {
+      const isolated =
+        srcTerms.length === 1 &&
+        srcTerms[0].den.length === 0 &&
+        srcTerms[0].num.length === 1 &&
+        srcTerms[0].sign > 0;
+      if (!isolated) {
+        targetSideEl.classList.add('drop-target-invalid');
+        el.ghostContent.appendChild(buildGhostBlock(meta.displayText, 'is-negative'));
+        el.ghostBadge.classList.add('badge-invalid');
+        el.ghostBadge.textContent = 'Isolate root first!';
+        return;
+      }
+      targetSideEl.classList.add('drop-target-valid');
+      el.ghostContent.appendChild(buildGhostBlock(`^${meta.index}`, 'is-number'));
+      el.ghostBadge.classList.add('badge-flip');
+      el.ghostBadge.textContent = `Across = : ${meta.displayText} → ^${meta.index}`;
+      return;
+    }
+
+    if (meta.type === 'power-base') {
+      const isolated =
+        srcTerms.length === 1 &&
+        srcTerms[0].den.length === 0 &&
+        srcTerms[0].num.length === 1 &&
+        srcTerms[0].sign > 0;
+      if (!isolated) {
+        targetSideEl.classList.add('drop-target-invalid');
+        el.ghostContent.appendChild(buildGhostBlock(meta.displayText, 'is-negative'));
+        el.ghostBadge.classList.add('badge-invalid');
+        el.ghostBadge.textContent = 'Isolate exponential first!';
+        return;
+      }
+      const isNatural = meta.baseFactor?.type === 'const' && meta.baseFactor.name === 'e';
+      const logLbl = isNatural ? 'ln(...)' : `log_${meta.displayText}(...)`;
+      targetSideEl.classList.add('drop-target-valid');
+      el.ghostContent.appendChild(buildGhostBlock(logLbl, 'is-pm'));
+      el.ghostBadge.classList.add('badge-flip');
+      el.ghostBadge.textContent = `Across = : ${meta.displayText}^ → ${logLbl}`;
+      return;
+    }
+
+    if (meta.type === 'log') {
+      const isolated =
+        srcTerms.length === 1 &&
+        srcTerms[0].den.length === 0 &&
+        srcTerms[0].num.length === 1 &&
+        srcTerms[0].sign > 0;
+      if (!isolated) {
+        targetSideEl.classList.add('drop-target-invalid');
+        el.ghostContent.appendChild(buildGhostBlock(meta.displayText, 'is-negative'));
+        el.ghostBadge.classList.add('badge-invalid');
+        el.ghostBadge.textContent = 'Isolate logarithm first!';
+        return;
+      }
+      const bLbl = ME.formatFactor(meta.baseFactor, false);
+      targetSideEl.classList.add('drop-target-valid');
+      el.ghostContent.appendChild(buildGhostBlock(`${bLbl}^(...)`, 'is-number'));
+      el.ghostBadge.classList.add('badge-flip');
+      el.ghostBadge.textContent = `Across = : ${meta.displayText} → ${bLbl}^`;
+      return;
+    }
+
+    if (meta.type === 'neg-sign' && srcTerms.length > 1) {
+      targetSideEl.classList.add('drop-target-invalid');
+      el.ghostContent.appendChild(buildGhostBlock(meta.displayText, 'is-negative'));
+      el.ghostBadge.classList.add('badge-invalid');
+      el.ghostBadge.textContent = 'Move + / − terms first!';
+      return;
+    }
+
+    if (meta.type === 'factor' && srcTerms.length > 1 && meta.factor?.type !== 'number') {
+      targetSideEl.classList.add('drop-target-invalid');
+      el.ghostContent.appendChild(buildGhostBlock(meta.displayText, 'is-negative'));
+      el.ghostBadge.classList.add('badge-invalid');
+      el.ghostBadge.textContent = 'Drag ⋮ grip to move whole term';
+      return;
+    }
+
+    const isMultiTerm = srcTerms.length > 1;
+    if (meta.type === 'neg-sign' || meta.location === 'num') {
+      targetSideEl.classList.add('drop-target-divide');
+      const divLabel = state.displayMode === 'fraction' ? `over ${meta.displayText}` : `÷ ${meta.displayText}`;
+      el.ghostContent.appendChild(buildGhostBlock(divLabel, 'is-number'));
+      el.ghostBadge.classList.add('badge-divide');
+      el.ghostBadge.textContent = isMultiTerm
+        ? `Divide ALL terms by ${meta.displayText}`
+        : `Across = : ×${meta.displayText} → ${divLabel}`;
+    } else {
+      targetSideEl.classList.add('drop-target-valid');
+      const mulLabel = `× ${meta.displayText}`;
+      el.ghostContent.appendChild(buildGhostBlock(mulLabel, 'is-number'));
+      el.ghostBadge.classList.add('badge-flip');
+      el.ghostBadge.textContent = isMultiTerm
+        ? `Multiply ALL terms by ${meta.displayText}`
+        : `Across = : ÷${meta.displayText} → ${mulLabel}`;
+    }
+  }
+
+  function onStagePointerDown(e) {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    const target = e.target.closest('[data-draggable="1"]');
+    if (!target || !target._dragMeta) return;
+    if (state.solvingMode === 'both' && target._dragMeta.type !== 'term') {
+      setFeedback('In <strong>Both Sides</strong> mode, use the operation bar below instead of dragging factors across <strong>=</strong>.', 'info');
+      return;
+    }
+
+    e.preventDefault();
+    state.drag = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      active: false,
+      sourceEl: target,
+      meta: target._dragMeta,
+      targetSide: target._dragMeta.side,
+      insertIndex: null
+    };
+
+    try {
+      el.stage.setPointerCapture(e.pointerId);
+    } catch (_) {
+      // Ignore if synthetic event in automated browser tests
+    }
+  }
+
+  function onStagePointerMove(e) {
+    const d = state.drag;
+    if (!d) return;
+
+    const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+    if (!d.active) {
+      if (Math.hypot(dx, dy) < 5) return;
+      d.active = true;
+      d.sourceEl.classList.add('is-dragging-source');
+      el.stage.classList.add('is-dragging');
+      el.ghost.classList.remove('hidden');
+    }
+
+    updateDragPreview(e.clientX, e.clientY);
+  }
+
+  function onStagePointerUp(e) {
+    const d = state.drag;
+    if (!d) return;
+
+    const wasActive = d.active;
+    const meta = d.meta;
+    const targetSide = d.targetSide;
+    const insertIdx = d.insertIndex;
+    const dropMode = d.dropMode;
+
+    d.sourceEl.classList.remove('is-dragging-source');
+    el.stage.classList.remove('is-dragging');
+    el.ghost.classList.add('hidden');
+    clearDropVisuals();
+    state.drag = null;
+
+    if (!wasActive) return;
+
+    const eq = currentEquation();
+    if (state.solvingMode === 'both' && (meta.type !== 'term' || targetSide !== meta.side)) {
+      setFeedback('In <strong>Both Sides</strong> mode, apply operations to both sides using the bar below (same-side reordering is still allowed).', 'warning');
+      return;
+    }
+    let res;
+
+    if (meta.type === 'term') {
+      if (dropMode === 'divide' && targetSide !== meta.side) {
+        res = ME.moveTermDivide(eq, meta.side, meta.termIndex, targetSide);
+      } else {
+        res = ME.moveTerm(eq, meta.side, meta.termIndex, targetSide, insertIdx);
+      }
+    } else if (meta.type === 'neg-sign') {
+      res = ME.moveNegativeOneSign(eq, meta.side, targetSide);
+    } else if (meta.type === 'exponent') {
+      res = ME.moveExponent(eq, meta.side, meta.termIndex, meta.factorIndex, targetSide);
+    } else if (meta.type === 'power-base') {
+      res = ME.movePowerBase(eq, meta.side, meta.termIndex, meta.factorIndex, targetSide);
+    } else if (meta.type === 'root') {
+      res = ME.moveRoot(eq, meta.side, meta.termIndex, meta.factorIndex, targetSide);
+    } else if (meta.type === 'log') {
+      res = ME.moveLog(eq, meta.side, meta.termIndex, meta.factorIndex, targetSide);
+    } else {
+      res = ME.moveFactor(
+        eq,
+        meta.side,
+        meta.termIndex,
+        meta.location,
+        meta.factorIndex,
+        targetSide,
+        Boolean(meta.includeTermSign)
+      );
+    }
+
+    if (!res.valid) {
+      if (res.reason && res.reason !== 'No change') {
+        el.stage.classList.remove('shake');
+        void el.stage.offsetWidth;
+        el.stage.classList.add('shake');
+        setFeedback(res.reason, 'warning');
+      }
+      return;
+    }
+
+    pushStep(res.equation, res.actionLabel, res.pedagogicalNote);
+    setFeedback(`<strong>${res.actionLabel}</strong> — ${res.pedagogicalNote}`, 'action');
+  }
+
+  // ==========================================================================
+  // EVENT LISTENERS
+  // ==========================================================================
+
+  el.form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    loadEquationFromText(el.input.value);
+  });
+
+  document.querySelectorAll('.key-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const ins = btn.dataset.insert;
+      const input = el.input;
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? input.value.length;
+      input.value = input.value.slice(0, start) + ins + input.value.slice(end);
+      const nextPos = start + ins.length;
+      input.focus();
+      input.setSelectionRange(nextPos, nextPos);
+    });
+  });
+
+  document.querySelectorAll('.preset-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      el.input.value = btn.dataset.eq.replace(/−/g, '-');
+      loadEquationFromText(el.input.value);
+    });
+  });
+
+  el.computeBtn.addEventListener('click', () => {
+    const res = ME.computeEquation(currentEquation());
+    if (!res.changed) {
+      if (res.warning) setFeedback(res.warning, 'warning');
+      return;
+    }
+    pushStep(res.equation, res.actionLabel, res.pedagogicalNote);
+    setFeedback(`<strong>${res.actionLabel}</strong> — ${res.pedagogicalNote}`, 'action');
+  });
+
+  function updateBothApplyLabel() {
+    const val = el.bothOperandInput.value.trim();
+    const opLabels = {
+      add: val ? `+ ${val}` : '+ …',
+      sub: val ? `− ${val}` : '− …',
+      mul: val ? `× ${val}` : '× …',
+      div: val ? `÷ ${val}` : '÷ …',
+      pow: val ? `^${val}` : '^2',
+      sqrt: '±√',
+      cbrt: '∛',
+      log: val === 'e' ? 'ln(…)' : `log_${val || '2'}(…)`,
+      exp: `${val || '2'}^(…)`
+    };
+    const desc = opLabels[state.bothOp] ? `Apply ${opLabels[state.bothOp]} to both sides` : 'Apply to both sides';
+    el.bothApplyBtn.title = `${desc} (Enter)`;
+    el.bothApplyBtn.setAttribute('aria-label', desc);
+  }
+
+  function setBothOp(op) {
+    state.bothOp = op;
+    const isExtraOp = op === 'pow' || op === 'sqrt' || op === 'cbrt' || op === 'log' || op === 'exp';
+    if (isExtraOp && !state.bothExtraOpen) {
+      state.bothExtraOpen = true;
+      el.bothOpExtra.classList.remove('hidden');
+      el.bothMoreBtn.classList.add('active');
+      el.bothMoreBtn.setAttribute('aria-expanded', 'true');
+    }
+    document.querySelectorAll('.both-op-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.op === op);
+    });
+    const isUnary = op === 'sqrt' || op === 'cbrt';
+    el.bothOperandWrap.classList.toggle('hidden', isUnary);
+
+    if (op === 'pow') {
+      el.bothOperandInput.placeholder = 'power (2)';
+      if (!el.bothOperandInput.value.trim()) el.bothOperandInput.value = '2';
+    } else if (op === 'log' || op === 'exp') {
+      el.bothOperandInput.placeholder = 'base (2, e)';
+    } else if (!isUnary) {
+      el.bothOperandInput.placeholder = 'value';
+    }
+    updateBothApplyLabel();
+    if (!isUnary) el.bothOperandInput.focus();
+  }
+
+  document.querySelectorAll('.both-op-btn').forEach(btn => {
+    btn.addEventListener('click', () => setBothOp(btn.dataset.op));
+  });
+
+  if (el.bothMoreBtn && el.bothOpExtra) {
+    el.bothMoreBtn.addEventListener('click', () => {
+      state.bothExtraOpen = !state.bothExtraOpen;
+      el.bothOpExtra.classList.toggle('hidden', !state.bothExtraOpen);
+      el.bothMoreBtn.classList.toggle('active', state.bothExtraOpen);
+      el.bothMoreBtn.setAttribute('aria-expanded', String(state.bothExtraOpen));
+    });
+  }
+
+  el.bothOperandInput.addEventListener('input', updateBothApplyLabel);
+
+  el.bothSidesBar.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const res = ME.applyBothSidesOperation(currentEquation(), state.bothOp, el.bothOperandInput.value);
+    if (!res.valid) {
+      el.stage.classList.remove('shake');
+      void el.stage.offsetWidth;
+      el.stage.classList.add('shake');
+      setFeedback(res.reason, 'warning');
+      return;
+    }
+    if (state.bothOp !== 'pow') {
+      el.bothOperandInput.value = '';
+    }
+    updateBothApplyLabel();
+    pushStep(res.equation, res.actionLabel, res.pedagogicalNote);
+    setFeedback(`<strong>${res.actionLabel}</strong> — ${res.pedagogicalNote}`, 'action');
+  });
+
+  el.solvingModeMove.addEventListener('click', () => {
+    if (state.solvingMode === 'move') return;
+    state.solvingMode = 'move';
+    renderAll();
+    setFeedback('Switched to <strong>Move Across =</strong> mode: drag any block across <strong>=</strong> to invert it.', 'info');
+  });
+
+  el.solvingModeBoth.addEventListener('click', () => {
+    if (state.solvingMode === 'both') return;
+    state.solvingMode = 'both';
+    renderAll();
+    setBothOp(state.bothOp);
+    setFeedback('<strong>Both Sides</strong> mode — apply an operation below to both sides.', 'info');
+  });
+
+  el.undoBtn.addEventListener('click', () => {
+    if (state.historyIndex > 0) {
+      state.historyIndex--;
+      el.verifyBox.classList.add('hidden');
+      renderAll();
+      setFeedback('Undid last step.', 'info');
+    }
+  });
+
+  el.redoBtn.addEventListener('click', () => {
+    if (state.historyIndex < state.history.length - 1) {
+      state.historyIndex++;
+      el.verifyBox.classList.add('hidden');
+      renderAll();
+      setFeedback('Redid step.', 'info');
+    }
+  });
+
+  el.resetBtn.addEventListener('click', () => {
+    if (state.historyIndex !== 0) {
+      state.historyIndex = 0;
+      el.verifyBox.classList.add('hidden');
+      renderAll();
+      setFeedback('Reset to initial equation.', 'info');
+    }
+  });
+
+  el.modeFraction.addEventListener('click', () => {
+    state.displayMode = 'fraction';
+    el.modeFraction.classList.add('active');
+    el.modeInline.classList.remove('active');
+    renderAll();
+  });
+
+  el.modeInline.addEventListener('click', () => {
+    state.displayMode = 'inline';
+    el.modeInline.classList.add('active');
+    el.modeFraction.classList.remove('active');
+    renderAll();
+  });
+
+  if (el.presetsToggleBtn && el.presetsBar) {
+    el.presetsToggleBtn.addEventListener('click', () => {
+      const hidden = el.presetsBar.classList.toggle('hidden');
+      el.presetsToggleBtn.classList.toggle('active', !hidden);
+      el.presetsToggleBtn.setAttribute('aria-expanded', String(!hidden));
+    });
+  }
+
+  el.equalAlignBtn.addEventListener('click', () => {
+    state.pinEqualsCenter = !state.pinEqualsCenter;
+    renderAll();
+    setFeedback(
+      state.pinEqualsCenter
+        ? 'Pinned <strong>=</strong> to the middle of the stage.'
+        : 'Centered the whole equation so wide expressions stay on one row.',
+      'info'
+    );
+  });
+
+  el.verifyBtn.addEventListener('click', () => {
+    const solved = ME.detectSolved(currentEquation());
+    if (!solved.solved) return;
+    const initialEq = state.history[0].equation;
+    const check = ME.verifySolution(initialEq, solved.variable, solved.value);
+    el.verifyBox.classList.remove('hidden');
+    if (check.verified) {
+      el.verifyBox.innerHTML = `
+        <div><strong>Verification passed!</strong> Plugging <code>${solved.variable} = ${solved.value.formatted}</code> into the original equation:</div>
+        <div><code>${check.substitution}</code></div>
+        <div><code>${check.evaluated}</code> ✓ Both sides match!</div>
+      `;
+    } else {
+      el.verifyBox.textContent = check.message || 'Sides did not match.';
+    }
+  });
+
+  // Keyboard Undo / Redo
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && el.presetsBar && !el.presetsBar.classList.contains('hidden')) {
+      el.presetsBar.classList.add('hidden');
+      if (el.presetsToggleBtn) {
+        el.presetsToggleBtn.classList.remove('active');
+        el.presetsToggleBtn.setAttribute('aria-expanded', 'false');
+      }
+      return;
+    }
+    if (document.activeElement === el.input) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) el.redoBtn.click();
+      else el.undoBtn.click();
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+      e.preventDefault();
+      el.redoBtn.click();
+    }
+  });
+
+  // Pointer listeners on stage & window fallback
+  el.stage.addEventListener('pointerdown', onStagePointerDown);
+  window.addEventListener('pointermove', onStagePointerMove);
+  window.addEventListener('pointerup', onStagePointerUp);
+  window.addEventListener('pointercancel', onStagePointerUp);
+
+  // Initialize with user's example equation
+  loadEquationFromText('2x - 1 = 3');
+})();
+
+  </script>
+</body>
+</html>
